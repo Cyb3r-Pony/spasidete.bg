@@ -1,0 +1,29 @@
+name = "spasidete-report"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# Адресът, на който формулярът праща сигнала. Трябва да съвпада с
+# REPORT_ENDPOINT в build.py.
+# The address the form posts the report to. It must match REPORT_ENDPOINT
+# in build.py.
+routes = [
+  { pattern = "api.spasidete.bg/report", zone_name = "spasidete.bg" }
+]
+
+[vars]
+# Откъде се приема формулярът. Запетая между адресите, без наклонена черта накрая.
+# Which origins the form is accepted from. Comma separated, no trailing slash.
+ALLOWED_ORIGINS = "https://spasidete.bg,https://www.spasidete.bg,https://cyb3r-pony.github.io"
+MAIL_FROM = "report@spasidete.bg"
+MAIL_FROM_NAME = "СпасиДете.БГ"
+
+# За проба: всички писма отиват на този адрес вместо на дирекциите.
+# Махнете реда, щом сте готови за истинско изпращане.
+# For testing: every letter goes to this address instead of the directorates.
+# Remove the line once you are ready for real sending.
+# FORCE_TO = "n.vladov@cybercrime.bg"
+
+# Тайните се слагат отделно, не тук:
+# The secrets go in separately, not here:
+#   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put TURNSTILE_SECRET

@@ -9,6 +9,9 @@
   var STORAGE_KEY = 'sd-lang';
   var LANGS = ['bg', 'en'];
 
+  // Получателят при случай в интернет / the recipient for an online case.
+  var CYBER_MAIL = 'gdbop@mvr.bg';
+
   /* ---------- 1. Език / Language ------------------------------------ */
 
   function readStoredLang() {
@@ -375,185 +378,522 @@
   function initReportForm() {
     var form = document.getElementById('sigform');
     if (!form) { return; }
+
+    var endpoint = form.getAttribute('data-endpoint') || '';
     var sel = document.getElementById('f-region');
-    var box = document.getElementById('regionbox');
     var status = document.getElementById('formstatus');
-    var copyBtn = document.getElementById('copybtn');
+    var stepper = document.getElementById('stepper');
+    var steps = form.querySelectorAll('.formstep');
+    var backBtn = document.getElementById('backbtn');
+    var nextBtn = document.getElementById('nextbtn');
+    var sendBtn = document.getElementById('sendbtn');
+    var done = document.getElementById('sigdone');
+    var cur = 1;
 
     function lang() { return curLang(); }
     function t(bg, en) { return lang() === 'en' ? en : bg; }
-
-    function chosen() {
-      var o = sel.options[sel.selectedIndex];
-      if (!o || !o.value) { return null; }
-      return {
-        mail: o.getAttribute('data-mail') || '',
-        tel: o.getAttribute('data-tel') || '',
-        name: o.getAttribute('data-' + lang()) || o.getAttribute('data-bg') || '',
-        addr: o.getAttribute('data-addr') || '',
-        tl: o.getAttribute('data-tl' + lang()) || o.getAttribute('data-tlbg') || '',
-        dir: o.getAttribute('data-dir' + lang()) || o.getAttribute('data-dirbg') || '',
-        nodir: o.getAttribute('data-nodir') === '1',
-        note: o.getAttribute('data-note' + lang()) || o.getAttribute('data-notebg') || '',
-        fallback: o.getAttribute('data-fallback') === '1'
-      };
-    }
-
-    function showRegion() {
-      var c = chosen();
-      if (!c) {
-        document.getElementById('rb-name').textContent = t('Изберете област', 'Choose a region');
-        document.getElementById('rb-tel').innerHTML = '<span class="muted">—</span>';
-        document.getElementById('rb-mail').innerHTML = '<span class="muted">—</span>';
-        document.getElementById('rb-addr').textContent = '—';
-        return;
-      }
-      document.getElementById('rb-name').textContent = c.nodir
-        ? c.dir
-        : (lang() === 'en' ? 'Regional Directorate ' : 'ОДМВР ') + c.name;
-      var telEl = document.getElementById('rb-tel');
-      telEl.innerHTML = c.tel
-        ? '<a href="tel:' + c.tel.replace(/\s/g, '') + '">' + c.tel.replace(/ /g, '\u00a0') + '</a>' +
-          (c.tl ? ' <span class="muted">(' + c.tl + ')</span>' : '')
-        : '<span class="muted">—</span>';
-      var mailEl = document.getElementById('rb-mail');
-      var note = c.note || (c.fallback
-        ? t('Тази дирекция не публикува електронен адрес. Писмото тръгва към приемната на МВР, която го пренасочва.',
-            'This directorate publishes no e-mail address. The letter goes to the Ministry of Interior’s reception, which forwards it.')
-        : '');
-      mailEl.innerHTML = '<a href="mailto:' + c.mail + '">' + c.mail + '</a>' +
-        (note ? '<small>' + note + '</small>' : '');
-      document.getElementById('rb-addr').textContent = c.addr || '—';
-    }
-
-    // Етикетите в падащото меню се сменят с езика (в <option> не може HTML).
-    // The dropdown labels follow the language (HTML is not allowed inside <option>).
-    function syncOptions() {
-      for (var i = 0; i < sel.options.length; i++) {
-        var o = sel.options[i];
-        var v = o.value
-          ? (o.getAttribute('data-' + lang()) || o.getAttribute('data-bg'))
-          : (o.getAttribute('data-ph-' + lang()) || o.getAttribute('data-ph-bg'));
-        if (v) { o.textContent = v; }
-      }
-    }
-
-    sel.addEventListener('change', showRegion);
-    document.addEventListener('click', function (e) {
-      if (e.target.closest('.langswitch')) {
-        window.setTimeout(function () { syncOptions(); showRegion(); }, 0);
-      }
-    });
-    syncOptions();
-
     function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
-
-    function buildText() {
-      var c = chosen();
-      var L = lang() === 'en';
-      var lines = [];
-      lines.push(L ? 'REPORT OF VIOLENCE OR AGGRESSION INVOLVING A CHILD'
-                   : 'СИГНАЛ ЗА НАСИЛИЕ ИЛИ АГРЕСИЯ, СВЪРЗАНИ С ДЕТЕ');
-      lines.push('');
-      lines.push((L ? 'Region: ' : 'Област: ') + (c ? c.name : '—'));
-      if (val('f-place')) { lines.push((L ? 'Place: ' : 'Място: ') + val('f-place')); }
-      if (val('f-when')) { lines.push((L ? 'When: ' : 'Кога: ') + val('f-when')); }
-      lines.push('');
-      lines.push(L ? 'What happened:' : 'Какво се е случило:');
-      lines.push(val('f-what'));
-      lines.push('');
-      lines.push(L ? 'Submitted by:' : 'Подател:');
-      lines.push('  ' + (L ? 'Name: ' : 'Три имена: ') + val('f-name'));
-      lines.push('  ' + (L ? 'Phone: ' : 'Телефон: ') + val('f-phone'));
-      lines.push('  ' + (L ? 'E-mail: ' : 'Електронна поща: ') + val('f-email'));
-      if (val('f-age')) { lines.push('  ' + (L ? 'Age: ' : 'Възраст: ') + val('f-age')); }
-      lines.push('');
-      lines.push(L ? 'I confirm that the details above are true and that I am aware of the liability for a false report.'
-                   : 'Потвърждавам, че посочените данни са верни и че съм запознат/а с отговорността за неверен сигнал.');
-      lines.push('');
-      lines.push(L ? '— Prepared via spasidete.bg' : '— Подготвено чрез spasidete.bg');
-      return lines.join('\n');
-    }
-
     function say(msg, ok) {
-      status.textContent = msg;
+      status.textContent = msg || '';
       status.style.color = ok ? 'var(--ink-2)' : 'var(--red)';
     }
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var c = chosen();
-      if (!c) { sel.focus(); say(t('Моля, изберете област.', 'Please choose a region.'), false); return; }
-      if (!val('f-what')) {
-        document.getElementById('f-what').focus();
-        say(t('Моля, опишете какво се е случило.', 'Please describe what happened.'), false); return;
+    /* ----- коя дирекция получава сигнала / which directorate receives it ----- */
+
+    function regionOpt() {
+      var o = sel.options[sel.selectedIndex];
+      return (o && o.value) ? o : null;
+    }
+
+    function caseInput() {
+      return form.querySelector('input[name="case"]:checked');
+    }
+
+    function recipient() {
+      var c = caseInput();
+      var o = regionOpt();
+      var cyber = {
+        mail: CYBER_MAIL,
+        dir: t('Дирекция „Киберпрестъпност“, ГДБОП', 'Cybercrime Directorate, GDBOP')
+      };
+      // Случаите в интернет отиват при „Киберпрестъпност“ независимо от областта.
+      // Online cases go to the Cybercrime Directorate whatever the region is.
+      if (c && c.getAttribute('data-route') === 'cyber') { return cyber; }
+      if (!o) { return null; }
+      if (o.getAttribute('data-nodir') === '1') {
+        return {
+          mail: o.getAttribute('data-mail') || '',
+          dir: o.getAttribute('data-dir' + lang()) || o.getAttribute('data-dirbg') || ''
+        };
       }
-      if (!val('f-name') || val('f-name').split(/\s+/).length < 2) {
-        document.getElementById('f-name').focus();
-        say(t('Моля, въведете трите си имена.', 'Please enter your full name.'), false); return;
+      return {
+        mail: o.getAttribute('data-mail') || '',
+        dir: (lang() === 'en' ? 'Regional Directorate ' : 'ОДМВР ') +
+             (o.getAttribute('data-' + lang()) || o.getAttribute('data-bg') || '')
+      };
+    }
+
+    /* ----- етикетите в падащите менюта следват езика ----- */
+    /* ----- the dropdown labels follow the language ----- */
+
+    function syncOptions() {
+      var lists = [sel, document.getElementById('f-relation')];
+      for (var k = 0; k < lists.length; k++) {
+        var s = lists[k];
+        if (!s) { continue; }
+        for (var i = 0; i < s.options.length; i++) {
+          var o = s.options[i];
+          var v = o.value
+            ? (o.getAttribute('data-' + lang()) || o.getAttribute('data-bg'))
+            : (o.getAttribute('data-ph-' + lang()) || o.getAttribute('data-ph-bg'));
+          if (v) { o.textContent = v; }
+        }
       }
-      if ((val('f-phone').match(/\d/g) || []).length < 6) {
-        document.getElementById('f-phone').focus();
-        say(t('Моля, въведете валиден телефон за връзка.', 'Please enter a valid contact phone number.'), false); return;
+    }
+    syncOptions();
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.langswitch')) {
+        window.setTimeout(function () {
+          syncOptions();
+          if (cur === 3) { fillReview(); }
+        }, 0);
       }
-      if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(val('f-email'))) {
-        document.getElementById('f-email').focus();
-        say(t('Моля, въведете валиден адрес на електронна поща.', 'Please enter a valid e-mail address.'), false); return;
+    });
+
+    /* ----- движението между стъпките / moving between the steps ----- */
+
+    function show(n, quiet) {
+      cur = n;
+      for (var i = 0; i < steps.length; i++) {
+        steps[i].hidden = (Number(steps[i].getAttribute('data-step')) !== n);
+      }
+      var items = stepper.querySelectorAll('.stepper__i');
+      for (var j = 0; j < items.length; j++) {
+        var d = Number(items[j].getAttribute('data-step'));
+        items[j].classList.toggle('is-on', d === n);
+        items[j].classList.toggle('is-done', d < n);
+        if (d === n) { items[j].setAttribute('aria-current', 'step'); }
+        else { items[j].removeAttribute('aria-current'); }
+      }
+      backBtn.hidden = (n === 1);
+      nextBtn.hidden = (n === 3);
+      sendBtn.hidden = (n !== 3);
+      say('');
+      if (n === 3) { fillReview(); }
+      // При първото показване не местим нито фокуса, нито страницата.
+      // On the first render we move neither the focus nor the page.
+      if (quiet) { return; }
+      var head = form.querySelector('.formstep:not([hidden]) .formstep__head h2');
+      if (head) { head.setAttribute('tabindex', '-1'); head.focus({ preventScroll: true }); }
+      var box = document.querySelector('.formwrap');
+      if (box) {
+        var y = box.getBoundingClientRect().top + window.pageYOffset - 90;
+        window.scrollTo({ top: y, behavior: prefersReduced() ? 'auto' : 'smooth' });
+      }
+    }
+
+    function prefersReduced() {
+      return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function focusFail(id, msg) {
+      var el = document.getElementById(id);
+      if (el) { el.focus(); el.setAttribute('aria-invalid', 'true'); }
+      say(msg, false);
+      return false;
+    }
+
+    function clearInvalid() {
+      var marked = form.querySelectorAll('[aria-invalid]');
+      for (var i = 0; i < marked.length; i++) { marked[i].removeAttribute('aria-invalid'); }
+    }
+
+    function checkStep(n) {
+      clearInvalid();
+      if (n === 1) {
+        if (!caseInput()) {
+          var first = document.getElementById('case-online');
+          if (first) { first.focus(); }
+          return (say(t('Моля, изберете вида на случая.', 'Please choose the type of case.'), false), false);
+        }
+        if (!val('f-relation')) {
+          return focusFail('f-relation', t('Моля, посочете каква е връзката ви със случая.',
+                                           'Please say what your connection to the case is.'));
+        }
+        return true;
+      }
+      if (n === 2) {
+        if (!val('f-region')) {
+          return focusFail('f-region', t('Моля, изберете област.', 'Please choose a region.'));
+        }
+        if (val('f-what').length < 20) {
+          return focusFail('f-what', t('Моля, опишете какво се е случило, поне с две изречения.',
+                                       'Please describe what happened, in at least two sentences.'));
+        }
+        var bad = badLink();
+        if (bad) {
+          bad.focus(); bad.setAttribute('aria-invalid', 'true');
+          return (say(t('Връзката трябва да започва с http:// или https://',
+                        'A link has to start with http:// or https://'), false), false);
+        }
+        if (!val('f-name') || val('f-name').split(/\s+/).length < 2) {
+          return focusFail('f-name', t('Моля, въведете трите си имена.', 'Please enter your full name.'));
+        }
+        if ((val('f-phone').match(/\d/g) || []).length < 6) {
+          return focusFail('f-phone', t('Моля, въведете валиден телефон за връзка.',
+                                        'Please enter a valid contact phone number.'));
+        }
+        if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(val('f-email'))) {
+          return focusFail('f-email', t('Моля, въведете валиден адрес на електронна поща.',
+                                        'Please enter a valid e-mail address.'));
+        }
+        var age = val('f-age');
+        if (age && !/^\d{1,3}$/.test(age)) {
+          return focusFail('f-age', t('Възрастта се попълва с цифри.', 'The age is entered in digits.'));
+        }
+        return true;
       }
       var acc = document.getElementById('f-accept');
       if (acc && !acc.checked) {
         acc.focus();
-        say(t('Моля, потвърдете, че сте запознат/а с последиците от неверен сигнал.',
-              'Please confirm that you have read the consequences of a false report.'), false); return;
+        return (say(t('Моля, потвърдете, че сте запознат/а с последиците от неверен сигнал.',
+                      'Please confirm that you have read the consequences of a false report.'), false), false);
       }
-      var subj = t('Сигнал за насилие/агресия над дете — ', 'Report of violence/aggression against a child — ') + (c.dir || c.name);
-      var href = 'mailto:' + c.mail +
-                 '?subject=' + encodeURIComponent(subj) +
-                 '&body=' + encodeURIComponent(buildText());
+      return true;
+    }
 
-      // Кирилицата заема по шест знака след кодиране, затова дори кратък
-      // сигнал дава дълъг адрес. Пускаме писмото до 6000 знака — толкова
-      // понасят съвременните пощенски програми — и само над тази граница
-      // пращаме към копирането.
-      // Cyrillic takes six characters each once encoded, so even a short
-      // report yields a long address. We open the letter up to 6000
-      // characters — what current mail clients handle — and only past that
-      // send the sender to the copy button.
+    nextBtn.addEventListener('click', function () { if (checkStep(cur)) { show(cur + 1); } });
+    backBtn.addEventListener('click', function () { show(Math.max(1, cur - 1)); });
+
+    // Избраната карта води направо към следващата стъпка при двойно натискане
+    // на „Напред“, затова само изчистваме съобщението.
+    // Choosing a card clears any standing error message.
+    var radios = form.querySelectorAll('input[name="case"]');
+    for (var r = 0; r < radios.length; r++) {
+      radios[r].addEventListener('change', function () { say(''); });
+    }
+
+    /* ----- връзките / the links ----- */
+
+    var linkList = document.getElementById('linklist');
+    var addLink = document.getElementById('addlink');
+
+    function linkInputs() { return linkList.querySelectorAll('.linkinput'); }
+
+    function badLink() {
+      var ins = linkInputs();
+      for (var i = 0; i < ins.length; i++) {
+        var v = ins[i].value.trim();
+        if (v && !/^https?:\/\/[^\s]+\.[^\s]+/i.test(v)) { return ins[i]; }
+      }
+      return null;
+    }
+
+    function refreshLinkRows() {
+      var rows = linkList.querySelectorAll('.linkrow');
+      for (var i = 0; i < rows.length; i++) {
+        rows[i].querySelector('.linkrow__rm').hidden = (rows.length === 1);
+        rows[i].querySelector('.linkinput').setAttribute(
+          'aria-label', t('Връзка ', 'Link ') + (i + 1));
+      }
+      if (addLink) { addLink.hidden = (rows.length >= 5); }
+    }
+
+    if (addLink) {
+      addLink.addEventListener('click', function () {
+        var row = linkList.querySelector('.linkrow').cloneNode(true);
+        row.querySelector('.linkinput').value = '';
+        linkList.appendChild(row);
+        refreshLinkRows();
+        row.querySelector('.linkinput').focus();
+      });
+    }
+    linkList.addEventListener('click', function (e) {
+      var rm = e.target.closest('.linkrow__rm');
+      if (!rm) { return; }
+      var rows = linkList.querySelectorAll('.linkrow');
+      if (rows.length > 1) { rm.closest('.linkrow').remove(); refreshLinkRows(); }
+    });
+    refreshLinkRows();
+
+    /* ----- броячът на описанието и ограничението на датата ----- */
+    /* ----- the description counter and the date limit ----- */
+
+    var what = document.getElementById('f-what');
+    var counter = document.getElementById('what-count');
+    function count() {
+      if (!counter) { return; }
+      var n = what.value.length;
+      counter.textContent = n ? (n + ' / 5000 ·') : '';
+    }
+    what.addEventListener('input', count);
+    count();
+
+    var dateEl = document.getElementById('f-date');
+    if (dateEl) {
+      var now = new Date();
+      var iso = now.getFullYear() + '-' +
+                String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                String(now.getDate()).padStart(2, '0');
+      dateEl.setAttribute('max', iso);
+    }
+
+    sel.addEventListener('change', function () {
+      var o = regionOpt();
+      var hint = document.getElementById('region-hint');
+      var note = o ? (o.getAttribute('data-note' + lang()) || o.getAttribute('data-notebg')) : '';
+      if (hint && note) { hint.textContent = note; }
+      say('');
+    });
+
+    /* ----- прегледът / the review ----- */
+
+    function values() {
+      var c = caseInput();
+      var rel = document.getElementById('f-relation');
+      var relOpt = rel.options[rel.selectedIndex];
+      var o = regionOpt();
+      var links = [];
+      var ins = linkInputs();
+      for (var i = 0; i < ins.length; i++) {
+        if (ins[i].value.trim()) { links.push(ins[i].value.trim()); }
+      }
+      return {
+        caseId: c ? c.value : '',
+        caseLabel: c ? (c.getAttribute('data-' + lang()) || c.getAttribute('data-bg')) : '',
+        relationId: rel.value,
+        relationLabel: relOpt ? (relOpt.getAttribute('data-' + lang()) || relOpt.getAttribute('data-bg') || relOpt.textContent) : '',
+        region: o ? (o.getAttribute('data-bg') || '') : '',
+        regionLabel: o ? (o.getAttribute('data-' + lang()) || o.getAttribute('data-bg')) : '',
+        place: val('f-place'),
+        date: val('f-date'),
+        when: val('f-when'),
+        what: val('f-what'),
+        links: links,
+        name: val('f-name'),
+        phone: val('f-phone'),
+        email: val('f-email'),
+        age: val('f-age'),
+        lang: lang()
+      };
+    }
+
+    function fillReview() {
+      var v = values();
+      var rec = recipient();
+      document.getElementById('rv-dir').textContent = rec ? rec.dir : '—';
+      document.getElementById('rv-mail').textContent = rec ? rec.mail : '—';
+
+      var rows = [
+        [t('Вид на случая', 'Type of case'), v.caseLabel],
+        [t('Връзка със случая', 'Your connection'), v.relationLabel],
+        [t('Област', 'Region'), v.regionLabel],
+        [t('Място', 'Place'), v.place],
+        [t('Дата', 'Date'), v.date],
+        [t('Час или период', 'Time or period'), v.when],
+        [t('Какво се е случило', 'What happened'), v.what],
+        [t('Връзки', 'Links'), v.links.join('\n')],
+        [t('Три имена', 'Full name'), v.name],
+        [t('Телефон', 'Phone'), v.phone],
+        [t('Електронна поща', 'E-mail'), v.email],
+        [t('Възраст на подателя', 'Your age'), v.age]
+      ];
+      var out = '';
+      for (var i = 0; i < rows.length; i++) {
+        if (!rows[i][1]) { continue; }
+        out += '<dt>' + esc(rows[i][0]) + '</dt><dd>' + esc(rows[i][1]) + '</dd>';
+      }
+      document.getElementById('review').innerHTML = out;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, function (ch) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch];
+      });
+    }
+
+    /* ----- текстът на сигнала (и за писмото, и за копирането) ----- */
+    /* ----- the report text, for the letter and for copying ----- */
+
+    function buildText(ref) {
+      var v = values();
+      var rec = recipient();
+      var L = lang() === 'en';
+      var out = [];
+      out.push(L ? 'REPORT OF VIOLENCE OR AGGRESSION INVOLVING A CHILD'
+                 : 'СИГНАЛ ЗА НАСИЛИЕ ИЛИ АГРЕСИЯ, СВЪРЗАНИ С ДЕТЕ');
+      if (ref) { out.push((L ? 'Reference: ' : 'Номер: ') + ref); }
+      out.push('');
+      out.push((L ? 'To: ' : 'До: ') + (rec ? rec.dir + ' <' + rec.mail + '>' : '—'));
+      out.push((L ? 'Type of case: ' : 'Вид на случая: ') + v.caseLabel);
+      out.push((L ? 'Reporter\u2019s connection: ' : 'Връзка на подателя: ') + v.relationLabel);
+      out.push('');
+      out.push((L ? 'Region: ' : 'Област: ') + v.regionLabel);
+      if (v.place) { out.push((L ? 'Place: ' : 'Място: ') + v.place); }
+      if (v.date) { out.push((L ? 'Date: ' : 'Дата: ') + v.date); }
+      if (v.when) { out.push((L ? 'Time: ' : 'Час: ') + v.when); }
+      out.push('');
+      out.push(L ? 'What happened:' : 'Какво се е случило:');
+      out.push(v.what);
+      if (v.links.length) {
+        out.push('');
+        out.push(L ? 'Links:' : 'Връзки:');
+        for (var i = 0; i < v.links.length; i++) { out.push('  ' + v.links[i]); }
+      }
+      out.push('');
+      out.push(L ? 'Submitted by:' : 'Подател:');
+      out.push('  ' + (L ? 'Name: ' : 'Три имена: ') + v.name);
+      out.push('  ' + (L ? 'Phone: ' : 'Телефон: ') + v.phone);
+      out.push('  ' + (L ? 'E-mail: ' : 'Електронна поща: ') + v.email);
+      if (v.age) { out.push('  ' + (L ? 'Age: ' : 'Възраст: ') + v.age); }
+      out.push('');
+      out.push(L ? 'I confirm that the details above are true and that I am aware of the liability for a false report.'
+                 : 'Потвърждавам, че посочените данни са верни и че съм запознат/а с отговорността за неверен сигнал.');
+      out.push('');
+      out.push(L ? '\u2014 Prepared via spasidete.bg' : '\u2014 Подготвено чрез spasidete.bg');
+      return out.join('\n');
+    }
+
+    /* ----- изпращане / sending ----- */
+
+    function turnstileToken() {
+      var el = form.querySelector('[name="cf-turnstile-response"]');
+      return el ? el.value : '';
+    }
+
+    function showDone(ref, rec, viaMail) {
+      var v = values();
+      form.hidden = true;
+      done.hidden = false;
+      document.getElementById('done-lede').textContent = viaMail
+        ? t('Писмото е отворено в пощенската ви програма. Прегледайте го и натиснете „Изпрати“ там, за да стигне до дирекцията.',
+            'The letter has been opened in your mail program. Review it and press Send there so it reaches the directorate.')
+        : t('Сигналът е изпратен до дежурната част. Копие е на път към вашата електронна поща.',
+            'The report has been sent to the duty unit. A copy is on its way to your e-mail address.');
+      var rows = [];
+      if (ref) { rows.push([t('Номер на сигнала', 'Reference number'), ref]); }
+      rows.push([t('Получател', 'Recipient'), rec ? rec.dir : '—']);
+      rows.push([t('Вид на случая', 'Type of case'), v.caseLabel]);
+      rows.push([t('Подател', 'Submitted by'), v.name + ' · ' + v.email]);
+      var out = '';
+      for (var i = 0; i < rows.length; i++) {
+        out += '<dt>' + esc(rows[i][0]) + '</dt><dd>' + esc(rows[i][1]) + '</dd>';
+      }
+      document.getElementById('done-meta').innerHTML = out;
+      done.focus();
+      window.scrollTo({ top: done.getBoundingClientRect().top + window.pageYOffset - 90,
+                        behavior: prefersReduced() ? 'auto' : 'smooth' });
+      var copy = document.getElementById('copydone');
+      if (copy) {
+        copy.onclick = function () {
+          copyText(buildText(ref), function () {
+            say(t('Текстът е копиран.', 'The text has been copied.'), true);
+          });
+        };
+      }
+    }
+
+    function sendByMail(rec) {
+      // Резервният път: писмо от пощенската програма на посетителя.
+      // The fallback: a letter from the visitor's own mail program.
+      var v = values();
+      var subj = t('Сигнал за насилие/агресия над дете — ', 'Report of violence/aggression against a child — ') +
+                 (rec ? rec.dir : '');
+      var href = 'mailto:' + (rec ? rec.mail : '') +
+                 '?subject=' + encodeURIComponent(subj) +
+                 '&body=' + encodeURIComponent(buildText(''));
       if (href.length > 6000) {
-        say(t('Описанието е твърде дълго за автоматично писмо. Натиснете „Копирай текста“ и го поставете в писмо до ' + c.mail + '.',
-              'The description is too long for an automatic letter. Press “Copy the text” and paste it into an e-mail to ' + c.mail + '.'), false);
+        say(t('Описанието е твърде дълго за автоматично писмо. Натиснете „Изпрати сигнала“ отново или копирайте текста и го изпратете на ' + (rec ? rec.mail : '') + '.',
+              'The description is too long for an automatic letter. Copy the text and send it to ' + (rec ? rec.mail : '') + '.'), false);
+        return false;
+      }
+      var a = document.createElement('a');
+      a.href = href; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      return true;
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!checkStep(1)) { show(1); return; }
+      if (!checkStep(2)) { show(2); return; }
+      if (!checkStep(3)) { return; }
+
+      var rec = recipient();
+      if (!rec || !rec.mail) {
+        say(t('Не можах да определя получателя. Проверете избраната област.',
+              'The recipient could not be determined. Check the region you chose.'), false);
         return;
       }
 
-      var a = document.createElement('a');
-      a.href = href;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      say(t('Отваря се пощенската ви програма. Прегледайте писмото и го изпратете. Ако програмата не се отвори или текстът е отрязан, натиснете „Копирай текста“ и го поставете в ново писмо до ' + c.mail + '.',
-            'Your e-mail program is opening. Review the letter and send it. If it does not open, or the text is cut off, press “Copy the text” and paste it into a new e-mail to ' + c.mail + '.'), true);
+      if (!endpoint) { if (sendByMail(rec)) { showDone('', rec, true); } return; }
+
+      sendBtn.disabled = true;
+      backBtn.disabled = true;
+      say(t('Изпращане…', 'Sending…'), true);
+
+      var payload = values();
+      payload.recipient = rec.mail;
+      payload.recipientName = rec.dir;
+      payload.token = turnstileToken();
+
+      var ctrl = ('AbortController' in window) ? new AbortController() : null;
+      var timer = window.setTimeout(function () { if (ctrl) { ctrl.abort(); } }, 20000);
+
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        return r.json().then(function (data) { return { ok: r.ok, data: data }; });
+      }).then(function (res) {
+        window.clearTimeout(timer);
+        sendBtn.disabled = false; backBtn.disabled = false;
+        if (res.ok && res.data && res.data.ok) {
+          showDone(res.data.ref || '', rec, false);
+          return;
+        }
+        var msg = (res.data && res.data.error === 'captcha')
+          ? t('Проверката за робот не мина. Презаредете страницата и опитайте пак.',
+              'The robot check did not pass. Reload the page and try again.')
+          : t('Изпращането не успя. Отварям писмото в пощенската ви програма.',
+              'Sending failed. Opening the letter in your mail program instead.');
+        say(msg, false);
+        if (!res.data || res.data.error !== 'captcha') {
+          if (sendByMail(rec)) { showDone('', rec, true); }
+        }
+      }).catch(function () {
+        window.clearTimeout(timer);
+        sendBtn.disabled = false; backBtn.disabled = false;
+        say(t('Изпращането не успя. Отварям писмото в пощенската ви програма.',
+              'Sending failed. Opening the letter in your mail program instead.'), false);
+        if (sendByMail(rec)) { showDone('', rec, true); }
+      });
     });
 
-    if (copyBtn) {
-      copyBtn.addEventListener('click', function () {
-        var text = buildText();
-        function done() { say(t('Текстът е копиран.', 'The text has been copied.'), true); }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
-        } else { fallback(text, done); }
-      });
+    function copyText(text, ondone) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ondone, function () { fallbackCopy(text, ondone); });
+      } else {
+        fallbackCopy(text, ondone);
+      }
     }
-    function fallback(text, done) {
+
+    function fallbackCopy(text, ondone) {
       var ta = document.createElement('textarea');
-      ta.value = text; ta.setAttribute('readonly', '');
-      ta.style.position = 'absolute'; ta.style.left = '-9999px';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); done(); }
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); ondone(); }
       catch (e) { say(t('Копирането не бе успешно, маркирайте текста ръчно.',
-                        'Copying failed — please select the text manually.'), false); }
+                        'Copying failed, please select the text manually.'), false); }
       document.body.removeChild(ta);
     }
+
+    show(1, true);
   }
 
   /* ---------- 9. Видео при поискване / click-to-load video ----------- */

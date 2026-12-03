@@ -139,12 +139,11 @@ def logo(name="logo-spasidete", cls="", alt="", w=0, h=0, lazy=False):
     `logo-spasidete` е пълното лого с надписа — стои в лентата горе вляво.
     `logo-mark` е само щитът — ползва се там, където няма място за надпис,
     и е основата на иконата в браузъра.
-    `logo-full` е логото заедно с реда на МВР — стои във футъра.
 
     The site's mark. A WebP is served with a PNG fallback.
     `logo-spasidete` is the full lockup with the wordmark, used in the top bar;
-    `logo-mark` is the shield alone; `logo-full` carries the Ministry line and
-    lives in the footer.
+    `logo-mark` is the shield alone, used where there is no room for the
+    wordmark, and it is the basis of the browser icon.
     """
     base = "assets/img/" + name
     return (
@@ -196,8 +195,20 @@ def emblem(name, alt="", cls="", w=0, h=0, lazy=True):
 # Икони (inline SVG) / icons
 # --------------------------------------------------------------------------
 
+_SVG = ('<svg viewBox="0 0 24 24" width="%d" height="%d" fill="none" stroke="currentColor" '
+        'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>')
+
 ICON = {
     "up": '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>',
+    # Икони на видовете случаи / the case-type icons
+    "phone": _SVG % (22, 22, '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5"/>'),
+    "school": _SVG % (22, 22, '<path d="M3 10.5 12 5l9 5.5"/><path d="M5 12v8.5h14V12"/><path d="M9.5 20.5V15h5v5.5"/>'),
+    "home": _SVG % (22, 22, '<path d="M3.5 10.8 12 4l8.5 6.8"/><path d="M5.5 12.3v8.2h13v-8.2"/><path d="M12 20.5v-4.6"/>'),
+    "lock": _SVG % (22, 22, '<rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.4" r="1.1" fill="currentColor" stroke="none"/>'),
+    "warn": _SVG % (22, 22, '<path d="M12 3.6 22 20.4H2Z"/><line x1="12" y1="10" x2="12" y2="14.4"/><circle cx="12" cy="17.3" r="1" fill="currentColor" stroke="none"/>'),
+    "chat": _SVG % (22, 22, '<path d="M4 5.5h16v11H9.5L5 20.4V16.5H4Z"/><line x1="8" y1="9.5" x2="16" y2="9.5"/><line x1="8" y1="12.8" x2="13" y2="12.8"/>'),
+    "check": _SVG % (18, 18, '<polyline points="4 12.5 9.5 18 20 6.5"/>'),
+    "plus": _SVG % (16, 16, '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'),
 }
 
 # --------------------------------------------------------------------------
@@ -261,7 +272,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="description" data-desc-bg="{desc_bg}" data-desc-en="{desc_en}" content="{desc_bg}">
 <meta name="theme-color" content="#0a1f38">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; img-src 'self' data: https://i.ytimg.com https://i9.ytimg.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="{csp}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="СпасиДете.БГ">
 <meta property="og:title" content="{title_bg}">
@@ -281,7 +292,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="mask-icon" href="assets/img/mask-icon.svg" color="#1d4e89">
 <link rel="stylesheet" href="assets/css/style.css">
-{preload}
+{preload}{head_extra}
 <script>
   /* Задава езика преди рисуване, за да няма премигване.
      Sets the language before paint so there is no flash. */
@@ -403,6 +414,27 @@ FOOT = """</main>
 # pointing at GitHub Pages, only this line changes.
 SITE_BASE = "https://cyb3r-pony.github.io/spasidete.bg/"
 
+# --------------------------------------------------------------------------
+# Изпращане на сигнала / sending the report
+#
+# REPORT_ENDPOINT е адресът на Cloudflare Worker-а, който приема формуляра и
+# праща писмото от report@spasidete.bg. Празна стойност изключва изпращането
+# от сайта и формулярът остава само с писмото от пощенската програма.
+# TURNSTILE_SITEKEY е публичният ключ на Cloudflare Turnstile; празна стойност
+# маха проверката (тогава и Worker-ът трябва да е без TURNSTILE_SECRET).
+#
+# REPORT_ENDPOINT is the Cloudflare Worker that takes the form and sends the
+# letter from report@spasidete.bg. Empty disables sending from the site and the
+# form falls back to the visitor's own mail program. TURNSTILE_SITEKEY is the
+# public Cloudflare Turnstile key; empty removes the check (the Worker must
+# then run without TURNSTILE_SECRET too).
+# --------------------------------------------------------------------------
+REPORT_ENDPOINT = "https://api.spasidete.bg/report"
+TURNSTILE_SITEKEY = ""
+
+TURNSTILE_SCRIPT = ('\n<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" '
+                    'async defer></script>')
+
 
 _TEL_RX = re.compile(
     r"(?<=>)([^<>]*?)(\+359(?: \d+)+|\b(?:0\d{3}|116|112)(?: \d{2,3})+)",
@@ -425,15 +457,35 @@ def _nb_phones(html):
     return html
 
 
-def page(filename, title_bg, title_en, desc_bg, desc_en, body, preload=""):
+def _csp():
+    """Политиката се разширява само с това, което наистина се ползва.
+    The policy only widens for what is actually in use."""
+    script = ["'self'", "'unsafe-inline'"]
+    frame = ["https://www.youtube-nocookie.com", "https://www.youtube.com"]
+    connect = ["'self'"]
+    if TURNSTILE_SITEKEY:
+        script.append("https://challenges.cloudflare.com")
+        frame.append("https://challenges.cloudflare.com")
+    if REPORT_ENDPOINT:
+        origin = "/".join(REPORT_ENDPOINT.split("/")[:3])
+        connect.append(origin)
+    return ("default-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; "
+            "img-src 'self' data: https://i.ytimg.com https://i9.ytimg.com; "
+            "style-src 'self' 'unsafe-inline'; script-src %s; frame-src %s; connect-src %s"
+            % (" ".join(script), " ".join(frame), " ".join(connect)))
+
+
+def page(filename, title_bg, title_en, desc_bg, desc_en, body, preload="", head_extra=""):
     canonical = SITE_BASE + ("" if filename == "index.html" else filename)
     head = HEAD.format(
+        csp=_csp(),
         canonical=canonical,
         og_image=SITE_BASE + "assets/img/og-image.jpg",
         title_bg=esc(title_bg),
         title_en=esc(title_en),
         desc_bg=esc(desc_bg),
         desc_en=esc(desc_en),
+        head_extra=head_extra,
         skip=bi("Към основното съдържание", "Skip to main content"),
         t_report=bi(
             '<span class="lbl-full">Подай сигнал</span><span class="lbl-short">Сигнал</span>',
@@ -488,7 +540,7 @@ def page(filename, title_bg, title_en, desc_bg, desc_en, body, preload=""):
             "Ministry of Interior of the Republic of Bulgaria",
         ),
         f_updated=bi("Последна актуализация: октомври 2026 г.", "Last updated: October 2026"),
-        footmark=logo("logo-mark", cls="footer__mark", alt="", w=156, h=192, lazy=True),
+        footmark=logo("logo-mark", cls="footer__mark", alt="", w=162, h=192, lazy=True),
         eu_stars=EU_STARS,
         ic_up=ICON["up"],
     )
@@ -1031,6 +1083,25 @@ def slides_html():
             eager=(i == 0))
         for i, (f, alt) in enumerate(SLIDES)
     )
+
+
+def write_worker_recipients():
+    """Списъкът с позволените получатели за Worker-а се генерира оттук, за да
+    не се разминава с таблицата на областните дирекции.
+
+    The Worker's list of permitted recipients is generated here so it can never
+    drift apart from the directorate table."""
+    mails = sorted({(row[6] or C2.FALLBACK_EMAIL).lower() for row in C2.ODMVR}
+                   | {C2.CYBER["mail"].lower()})
+    body = ("/* Генерира се от build.py. Не го редактирайте на ръка.\n"
+            "   Generated by build.py. Do not edit by hand. */\n\n"
+            "export const ALLOWED_TO = new Set([\n%s\n]);\n"
+            % "\n".join("  '%s'," % m for m in mails))
+    path = os.path.join(HERE, "worker", "src", "recipients.js")
+    if os.path.isdir(os.path.dirname(path)):
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(body)
+        print("  -> worker/src/recipients.js  (%d адреса)" % len(mails))
 
 
 def build_index():
@@ -2292,8 +2363,34 @@ def build_contact():
 # ==========================================================================
 
 def build_report():
-    """Страница „Подай сигнал“ с формуляр по области / the report page."""
+    """Страница „Подай сигнал“: формуляр в три стъпки.
+    The report page: a three-step form."""
 
+    # --- 1. Видовете случаи / the case types -----------------------------
+    cases = "".join(
+        """<label class="casecard">
+        <input type="radio" name="case" id="case-{i}" value="{i}" data-route="{route}"
+               data-bg="{tbg}" data-en="{ten}">
+        <span class="casecard__ico" aria-hidden="true">{ico}</span>
+        <span class="casecard__text">
+          {t}
+          {d}
+        </span>
+        <span class="casecard__dot" aria-hidden="true"></span>
+      </label>""".format(
+            i=cid, route=route, ico=ICON[icon],
+            tbg=esc(tbg), ten=esc(ten),
+            t='<span class="casecard__title">%s</span>' % bi(tbg, ten),
+            d='<span class="casecard__desc">%s</span>' % bi(dbg, den))
+        for cid, tbg, ten, icon, route, dbg, den in C2.CASE_TYPES
+    )
+
+    relations = "".join(
+        '<option value="%s" data-bg="%s" data-en="%s">%s</option>' % (rid, esc(rbg), esc(ren), esc(rbg))
+        for rid, rbg, ren in C2.RELATIONS
+    )
+
+    # --- 2. Областите / the regions --------------------------------------
     opts = []
     for bg, en, slug, tel, tl_bg, tl_en, mail, addr in C2.ODMVR:
         opts.append(
@@ -2303,14 +2400,14 @@ def build_report():
                 slug=slug, mail=(mail or C2.FALLBACK_EMAIL), tel=tel,
                 fb=('' if mail else ' data-fallback="1"'),
                 bg=esc(bg), en=esc(en), addr=esc(addr),
-                tlbg=esc(tl_bg), tlen=esc(tl_en))
-        )
+                tlbg=esc(tl_bg), tlen=esc(tl_en)))
     opts.append(
-        '<option value="internet" data-mail="gdbop@mvr.bg" data-tel="02 982 83 63" '
+        '<option value="internet" data-mail="{m}" data-tel="{t}" '
         'data-bg="В интернет" data-en="Online" data-nodir="1" '
-        'data-dirbg="Дирекция „Киберпрестъпност“, ГДБОП" data-diren="Cybercrime Directorate, GDBOP" '
-        'data-addr="бул. „Цариградско шосе“ № 133А, гр. София" '
-        'data-tlbg="дежурен ГДБОП" data-tlen="GDBOP duty officer">В интернет</option>')
+        'data-dirbg="{nb}" data-diren="{ne}" data-addr="{a}" '
+        'data-tlbg="дежурен ГДБОП" data-tlen="GDBOP duty officer">В интернет</option>'.format(
+            m=C2.CYBER["mail"], t=C2.CYBER["tel"], nb=esc(C2.CYBER["bg"]),
+            ne=esc(C2.CYBER["en"]), a=esc(C2.CYBER["addr"])))
     opts.append(
         '<option value="nesum-siguren" data-mail="%s" data-tel="" '
         'data-notebg="Когато мястото не е известно, писмото тръгва към приемната на МВР, която го насочва към компетентната структура." '
@@ -2318,7 +2415,7 @@ def build_report():
         'data-bg="Не съм сигурен" data-en="Not sure" data-nodir="1" '
         'data-dirbg="Приемна на МВР" data-diren="Ministry of Interior reception" '
         'data-addr="" data-tlbg="" data-tlen="">Не съм сигурен</option>' % C2.FALLBACK_EMAIL)
-    options = "\n          ".join(opts)
+    options = "\n            ".join(opts)
 
     rows = "".join(
         """<tr>
@@ -2331,8 +2428,7 @@ def build_report():
             tel=('<a href="tel:%s">%s</a><small>%s</small>' % (tel.replace(" ", ""), nbtel(tel), bi(tl_bg, tl_en))) if tel else "<span class=\"muted\">—</span>",
             mail=('<a href="mailto:%s">%s</a>' % (mail, mail)) if mail else "<span class=\"muted\">—</span>",
             addr=esc(addr),
-            dl_tel="Телефон", dl_mail="Електронна поща", dl_addr="Адрес",
-        )
+            dl_tel="Телефон", dl_mail="Електронна поща", dl_addr="Адрес")
         for bg, en, slug, tel, tl_bg, tl_en, mail, addr in C2.ODMVR
     )
 
@@ -2341,15 +2437,21 @@ def build_report():
         for b, e, db, de in C2.OTHER_CHANNELS
     )
 
+    turnstile = ""
+    if TURNSTILE_SITEKEY:
+        turnstile = ('<div class="field"><div class="cf-turnstile" data-sitekey="%s" '
+                     'data-language="bg" data-appearance="interaction-only"></div></div>'
+                     % TURNSTILE_SITEKEY)
+
     body = pagehead(
         "Подай сигнал",
         "File a report",
-        "Опишете всички свидетелства или станали ви известни факти и обстоятелства около случая. "
-        "Формулярът подготвя писмо до дежурната част на областната дирекция на МВР, която отговаря за мястото на случилото се, "
-        "а при случай в интернет, до дирекция „Киберпрестъпност“.",
-        "Describe every piece of evidence and every fact or circumstance of the case known to you. "
-        "The form prepares a letter to the duty unit of the regional directorate responsible for the place where it happened, "
-        "or, for an online case, to the Cybercrime Directorate.",
+        "Три стъпки: какво се случва, подробности и преглед. Сигналът тръгва от сайта към дежурната част на "
+        "областната дирекция на МВР, която отговаря за мястото на случилото се, а при случай в интернет, до "
+        "дирекция „Киберпрестъпност“.",
+        "Three steps: what is happening, the details, and a review. The report goes from the site to the duty unit "
+        "of the regional directorate responsible for the place where it happened, or, for an online case, to the "
+        "Cybercrime Directorate.",
         "Подай сигнал", "File a report",
     ) + """
 <section class="section section--rose section--tight">
@@ -2371,61 +2473,128 @@ def build_report():
 
 <section class="section" id="formulyar">
   <div class="wrap">
-    <div class="grid" style="grid-template-columns:1.25fr .75fr;gap:46px;align-items:start" id="formgrid">
-      <div>
-        <span class="eyebrow">{e1}</span>
-        {h1}
-        {p1}
+    <div class="formwrap">
 
-        <form class="sigform" id="sigform" novalidate>
+      <ol class="stepper" id="stepper">
+        <li class="stepper__i is-on" data-step="1"><span class="stepper__n">1</span>{s1}</li>
+        <li class="stepper__i" data-step="2"><span class="stepper__n">2</span>{s2}</li>
+        <li class="stepper__i" data-step="3"><span class="stepper__n">3</span>{s3}</li>
+      </ol>
+
+      <form class="sigform" id="sigform" novalidate data-endpoint="{endpoint}">
+
+        <!-- Стъпка 1 / step 1 -->
+        <section class="formstep" id="step-1" data-step="1">
+          <div class="formstep__head">
+            {h1}
+            {p1}
+          </div>
+
+          <div class="cases" role="radiogroup" aria-label="{caselabel}">
+            {cases}
+          </div>
+
+          <div class="field" style="margin-top:28px">
+            <label for="f-relation">{l_rel} <span class="req" aria-hidden="true">*</span></label>
+            <select id="f-relation" name="relation" required>
+              <option value="" data-ph-bg="— избери от списъка —" data-ph-en="— choose from the list —">— избери от списъка —</option>
+              {relations}
+            </select>
+            <p class="hint">{hint_rel}</p>
+          </div>
+        </section>
+
+        <!-- Стъпка 2 / step 2 -->
+        <section class="formstep" id="step-2" data-step="2" hidden>
+          <div class="formstep__head">
+            {h2}
+            {p2}
+          </div>
+
           <div class="field">
             <label for="f-region">{l_region} <span class="req" aria-hidden="true">*</span></label>
             <select id="f-region" name="region" required>
               <option value="" data-ph-bg="— изберете област —" data-ph-en="— choose a region —">— изберете област —</option>
-              {options}
+            {options}
             </select>
-            <p class="hint">{hint_region}</p>
+            <p class="hint" id="region-hint">{hint_region}</p>
           </div>
 
           <div class="field">
             <label for="f-place">{l_place}</label>
-            <input type="text" id="f-place" name="place" autocomplete="off">
+            <input type="text" id="f-place" name="place" autocomplete="off" maxlength="200">
             <p class="hint">{hint_place}</p>
           </div>
 
-          <div class="field">
-            <label for="f-when">{l_when}</label>
-            <input type="text" id="f-when" name="when" autocomplete="off">
+          <div class="field field--split">
+            <div>
+              <label for="f-date">{l_date}</label>
+              <input type="date" id="f-date" name="date">
+              <p class="hint">{hint_date}</p>
+            </div>
+            <div>
+              <label for="f-when">{l_when}</label>
+              <input type="text" id="f-when" name="when" autocomplete="off" maxlength="120">
+              <p class="hint">{hint_when}</p>
+            </div>
           </div>
 
           <div class="field">
             <label for="f-what">{l_what} <span class="req" aria-hidden="true">*</span></label>
-            <textarea id="f-what" name="what" rows="7" required></textarea>
-            <p class="hint">{hint_what}</p>
+            <textarea id="f-what" name="what" rows="7" required maxlength="5000"></textarea>
+            <p class="hint"><span id="what-count" class="counter"></span> {hint_what}</p>
           </div>
+
+          <fieldset class="field fieldset">
+            <legend>{lg_links}</legend>
+            <p class="hint" style="margin:0 0 14px">{hint_links}</p>
+            <div id="linklist">
+              <div class="linkrow">
+                <input type="url" name="link" class="linkinput" inputmode="url" placeholder="https://" maxlength="500" aria-label="{l_link}">
+                <button class="btn btn--ghost btn--sm linkrow__rm" type="button" aria-label="{l_rmlink}" hidden>&#215;</button>
+              </div>
+            </div>
+            <button class="btn btn--ghost btn--sm" type="button" id="addlink">{ic_plus} {l_addlink}</button>
+          </fieldset>
 
           <fieldset class="field fieldset">
             <legend>{lg_sender}</legend>
             <div class="field">
               <label for="f-name">{l_name} <span class="req" aria-hidden="true">*</span></label>
-              <input type="text" id="f-name" name="name" autocomplete="name" required>
+              <input type="text" id="f-name" name="name" autocomplete="name" required maxlength="120">
             </div>
             <div class="field field--split">
               <div>
                 <label for="f-phone">{l_phone} <span class="req" aria-hidden="true">*</span></label>
-                <input type="tel" id="f-phone" name="phone" autocomplete="tel" required>
+                <input type="tel" id="f-phone" name="phone" autocomplete="tel" required maxlength="40">
               </div>
               <div>
                 <label for="f-email">{l_email} <span class="req" aria-hidden="true">*</span></label>
-                <input type="email" id="f-email" name="email" autocomplete="email" required>
+                <input type="email" id="f-email" name="email" autocomplete="email" required maxlength="160">
               </div>
             </div>
             <div class="field">
               <label for="f-age">{l_age}</label>
-              <input type="text" id="f-age" name="age" inputmode="numeric" autocomplete="off">
+              <input type="text" id="f-age" name="age" inputmode="numeric" autocomplete="off" maxlength="3">
             </div>
             <p class="hint">{hint_sender}</p>
           </fieldset>
+        </section>
+
+        <!-- Стъпка 3 / step 3 -->
+        <section class="formstep" id="step-3" data-step="3" hidden>
+          <div class="formstep__head">
+            {h3}
+            {p3}
+          </div>
+
+          <div class="recipient" id="recipient">
+            <span class="recipient__lbl">{l_to}</span>
+            <strong id="rv-dir">—</strong>
+            <span class="recipient__mail" id="rv-mail">—</span>
+          </div>
+
+          <dl class="review" id="review"></dl>
 
           <div class="formnote">{note_privacy}</div>
 
@@ -2436,23 +2605,32 @@ def build_report():
             <label for="f-accept">{l_accept} <span class="req" aria-hidden="true">*</span></label>
           </div>
 
-          <div class="btn-row" style="margin-top:20px">
-            <button class="btn btn--danger btn--lg" type="submit">{b_send}</button>
-            <button class="btn btn--ghost" type="button" id="copybtn">{b_copy}</button>
-          </div>
-          <p class="hint" id="formstatus" role="status" aria-live="polite"></p>
-        </form>
+          {turnstile}
+        </section>
+
+        <div class="formnav">
+          <button class="btn btn--ghost btn--lg" type="button" id="backbtn" hidden>{b_back}</button>
+          <span class="formnav__sp"></span>
+          <button class="btn btn--primary btn--lg" type="button" id="nextbtn">{b_next}</button>
+          <button class="btn btn--danger btn--lg" type="submit" id="sendbtn" hidden>{b_send}</button>
+        </div>
+        <p class="hint" id="formstatus" role="status" aria-live="polite"></p>
+        <p class="hint" id="altsend" hidden>{alt_send}</p>
+      </form>
+
+      <!-- Потвърждение / the confirmation -->
+      <div class="sigdone" id="sigdone" hidden tabindex="-1">
+        <span class="sigdone__ico" aria-hidden="true">{ic_check}</span>
+        {h_done}
+        <p class="lede" id="done-lede"></p>
+        <dl class="review" id="done-meta"></dl>
+        <p class="hint">{done_note}</p>
+        <div class="btn-row" style="margin-top:22px">
+          <button class="btn btn--ghost" type="button" id="copydone">{b_copy}</button>
+          <a class="btn btn--ghost" href="help.html#linii">{b_help}</a>
+        </div>
       </div>
 
-      <aside class="sidepanel" id="regionbox">
-        {h_panel}
-        <dl>
-          <dt>{l_dir}</dt><dd id="rb-name">{rb_empty}</dd>
-          <dt>{l_tel}</dt><dd id="rb-tel">—</dd>
-          <dt>{l_mail}</dt><dd id="rb-mail">—</dd>
-          <dt>{l_addr}</dt><dd id="rb-addr">—</dd>
-        </dl>
-      </aside>
     </div>
   </div>
 </section>
@@ -2461,8 +2639,8 @@ def build_report():
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow">{e2}</span>
-      {h2}
-      {p2}
+      {h2b}
+      {p2b}
     </div>
     <div class="grid grid--2">{others}</div>
   </div>
@@ -2472,8 +2650,8 @@ def build_report():
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow">{e3}</span>
-      {h3}
-      {p3}
+      {h3b}
+      {p3b}
     </div>
     <div class="tablewrap" id="spravochnik">
       <table class="dirtable">
@@ -2489,28 +2667,47 @@ def build_report():
         p0=p("Не изчаквайте и не попълвайте формуляр. Обадете се.",
              "Do not wait and do not fill in a form. Call."),
         b112=bi("Звънни на 112", "Call 112"),
-        e1=bi("Формуляр", "The form"),
-        h1=h(2, "Опишете случая", "Describe the case"),
-        p1=p("Попълнете каквото знаете. Бутонът отваря пощенската ви програма с готово писмо до "
-             "избраната дирекция, вие го преглеждате и изпращате сами. Сайтът не съхранява нищо от написаното.",
-             "Fill in what you know. The button opens your e-mail program with a ready letter to the "
-             "directorate you chose — you review it and send it yourself. The site stores nothing you write.",
-             cls="lede"),
+        endpoint=REPORT_ENDPOINT,
+        s1=bi("Ситуацията", "The situation"),
+        s2=bi("Подробности", "The details"),
+        s3=bi("Преглед", "Review"),
+        h1=h(2, "Какво се случва?", "What is happening?"),
+        p1=p("Изберете най-близкото до случая. Ако не сте сигурни, изберете „Друго“.",
+             "Choose whichever is closest to the case. If you are not sure, choose “Other”.", cls="lede"),
+        caselabel="Вид на случая / the type of case",
+        cases=cases,
+        l_rel=bi("Каква е вашата връзка със случая?", "What is your connection to the case?"),
+        relations=relations,
+        hint_rel=bi("Помага на служителя да прецени как да се свърже с вас и с детето.",
+                    "This helps the officer judge how to contact you and the child."),
+        h2=h(2, "Подробности за случая", "The details of the case"),
+        p2=p("Попълнете каквото знаете. Празно поле е по-добре от предположение.",
+             "Fill in what you know. An empty field is better than a guess.", cls="lede"),
         l_region=bi("Област, в която се е случило", "Region where it happened"),
         options=options,
-        hint_region=bi("Ако случаят е изцяло в интернет, изберете „В интернет“, за да тръгне писмото към дирекция „Киберпрестъпност“. "
+        hint_region=bi("Ако случаят е изцяло в интернет, изберете „В интернет“. "
                        "Ако не знаете къде се е случило, изберете „Не съм сигурен“ и опишете мястото по-долу.",
-                       "If the case is entirely online, choose “Online” so the letter goes to the Cybercrime Directorate. "
+                       "If the case is entirely online, choose “Online”. "
                        "If you do not know where it happened, choose “Not sure” and describe the place below."),
         l_place=bi("Населено място, адрес, училище", "Town, address, school"),
         hint_place=bi("Например: гр. Пловдив, 25-то СУ, двора зад физкултурния салон.",
                       "For example: Plovdiv, School No. 25, the yard behind the gym."),
-        l_when=bi("Кога се е случило", "When it happened"),
+        l_date=bi("Кога се е случило", "When it happened"),
+        hint_date=bi("Ако се повтаря, посочете датата на последния случай.",
+                     "If it is repeated, give the date of the most recent incident."),
+        l_when=bi("Час или период", "Time or period"),
+        hint_when=bi("Например: около 11 ч., в голямото междучасие.",
+                     "For example: around 11 a.m., at the long break."),
         l_what=bi("Какво се е случило", "What happened"),
-        hint_what=bi("Опишете всички свидетелства или станали ви известни факти и обстоятелства: кой, какво, кога, колко пъти, има ли свидетели. "
-                     "Ако случаят е в интернет, добавете и връзките към публикациите, профилите или съобщенията.",
-                     "Describe every piece of evidence and every fact known to you: who, what, when, how many times, whether there were witnesses. "
-                     "If the case is online, add the links to the posts, profiles or messages."),
+        hint_what=bi("Опишете всички свидетелства или станали ви известни факти и обстоятелства: кой, какво, кога, колко пъти, има ли свидетели.",
+                     "Describe every piece of evidence and every fact known to you: who, what, when, how many times, whether there were witnesses."),
+        lg_links=bi("Връзки към случая", "Links to the case"),
+        hint_links=bi("Адреси на публикации, профили, групи или съобщения, свързани със случая. Не прикачвайте файлове тук.",
+                      "Addresses of posts, profiles, groups or messages connected with the case. Do not attach files here."),
+        l_link="Връзка 1 / Link 1",
+        l_rmlink="Премахни връзката / remove the link",
+        l_addlink=bi("Добави още връзка", "Add another link"),
+        ic_plus=ICON["plus"],
         lg_sender=bi("Данни за подателя", "Your details"),
         l_name=bi("Три имена", "Full name"),
         l_phone=bi("Телефон", "Phone"),
@@ -2518,6 +2715,15 @@ def build_report():
         l_age=bi("Вашата възраст", "Your age"),
         hint_sender=bi("Сигналът не е анонимен. Данните са нужни на дирекцията, за да провери сигнала и да поиска уточнения от вас.",
                        "A report is not anonymous. The directorate needs these details in order to check the report and to ask you for clarification."),
+        h3=h(2, "Преглед и изпращане", "Review and send"),
+        p3=p("Прочетете написаното още веднъж. След изпращането не може да бъде поправено.",
+             "Read it through once more. It cannot be corrected after it is sent.", cls="lede"),
+        l_to=bi("Сигналът отива до", "The report goes to"),
+        note_privacy=bi(
+            "<strong>Не прикачвайте снимки или видео на дете.</strong> Ако разполагате с такива, запазете ги "
+            "и ги предайте лично на разследващия служител. Не ги разпространявайте и не ги публикувайте.",
+            "<strong>Do not attach photographs or video of a child.</strong> If you have any, keep them safe and "
+            "hand them over in person to the investigating officer. Do not share or publish them."),
         note_false=bi(
             "<strong>Преди да изпратите:</strong> съзнателното подаване на неверен сигнал е престъпление. "
             "Набедяването на човек в престъпление, което не е извършил, се наказва по чл. 286 от Наказателния кодекс, "
@@ -2529,29 +2735,28 @@ def build_report():
             "subject to verification."),
         l_accept=bi("Запознат/а съм с последиците от подаването на неверен сигнал и потвърждавам, че посочените от мен данни са верни.",
                     "I have read the consequences of filing a false report and confirm that the details I have given are true."),
-        note_privacy=bi(
-            "<strong>Не прикачвайте снимки или видео на дете.</strong> Ако разполагате с такива, запазете ги "
-            "и ги предайте лично на разследващия служител. Не ги разпространявайте и не ги публикувайте.",
-            "<strong>Do not attach photographs or video of a child.</strong> If you have any, keep them safe and "
-            "hand them over in person to the investigating officer. Do not share or publish them."),
-        b_send=bi("Подготви писмото", "Prepare the letter"),
-        b_copy=bi("Копирай текста", "Copy the text"),
-        h_panel=h(3, "Към кого отива", "Where it goes"),
-        rb_empty=bi("Изберете област", "Choose a region"),
-        l_dir=bi("Дирекция", "Directorate"),
-        l_tel=bi("Телефон", "Phone"),
-        l_mail=bi("Електронна поща", "E-mail"),
-        l_addr=bi("Адрес", "Address"),
+        turnstile=turnstile,
+        b_back=bi("Назад", "Back"),
+        b_next=bi("Напред", "Next"),
+        b_send=bi("Изпрати сигнала", "Send the report"),
+        alt_send=bi("Ако изпращането не успее, сигналът може да бъде изпратен и като писмо от вашата пощенска програма.",
+                    "If sending fails, the report can also go as a letter from your own e-mail program."),
+        ic_check=ICON["check"],
+        h_done=h(2, "Сигналът е изпратен", "The report has been sent"),
+        done_note=bi("Запазете номера на сигнала. При въпроси се обадете на дирекцията или на 116 111.",
+                     "Keep the reference number. If you have questions, call the directorate or 116 111."),
+        b_copy=bi("Копирай сигнала", "Copy the report"),
+        b_help=bi("Телефони за помощ", "Helplines"),
         e2=bi("Други възможности", "Other options"),
-        h2=h(2, "Сигнал може да подадете и тук", "You can also report here"),
-        p2=p("Формулярът не е единственият път. Всеки от тези канали приема сигнал за дете в риск.",
-             "The form is not the only route. Each of these channels accepts a report about a child at risk.",
-             cls="lede"),
+        h2b=h(2, "Сигнал може да подадете и тук", "You can also report here"),
+        p2b=p("Формулярът не е единственият път. Всеки от тези канали приема сигнал за дете в риск.",
+              "The form is not the only route. Each of these channels accepts a report about a child at risk.",
+              cls="lede"),
         others=others,
         e3=bi("Справочник", "Directory"),
-        h3=h(2, "Областните дирекции на МВР", "The regional directorates"),
-        p3=p("Телефоните са активни връзки, на телефон е достатъчно да докоснете номера.",
-             "The phone numbers are active links — on a phone, simply tap the number.", cls="lede"),
+        h3b=h(2, "Областните дирекции на МВР", "The regional directorates"),
+        p3b=p("Телефоните са активни връзки, на телефон е достатъчно да докоснете номера.",
+              "The phone numbers are active links — on a phone, simply tap the number.", cls="lede"),
         th1=bi("Област", "Region"),
         th2=bi("Телефон", "Phone"),
         th3=bi("Електронна поща", "E-mail"),
@@ -2562,7 +2767,7 @@ def build_report():
             "Там, където дирекцията не публикува обща електронна поща, формулярът използва приемната на МВР: "
             "<a href=\"mailto:priemna@mvr.bg\">priemna@mvr.bg</a>.",
             "The data come from the published contact pages of the regional directorates on mvr.bg and were checked on 1 October 2026. "
-            "Where a directorate publishes no general e-mail address, the form uses the Ministry’s public reception: "
+            "Where a directorate publishes no general e-mail address, the form uses the Ministry\u2019s public reception: "
             "<a href=\"mailto:priemna@mvr.bg\">priemna@mvr.bg</a>."),
     )
 
@@ -2570,9 +2775,10 @@ def build_report():
         "report.html",
         "Подай сигнал — СпасиДете.БГ",
         "File a report — SpasiDete.BG",
-        "Формуляр за сигнал за насилие или агресия над дете, насочен към дежурната част на съответната областна дирекция на МВР, плюс справочник с контактите на всички ОДМВР.",
-        "A form for reporting violence or aggression against a child, addressed to the duty unit of the relevant regional directorate, plus a directory of all regional directorates.",
+        "Формуляр в три стъпки за сигнал за насилие или агресия над дете. Сигналът тръгва към дежурната част на съответната областна дирекция на МВР или към дирекция „Киберпрестъпност“, плюс справочник с контактите на всички ОДМВР.",
+        "A three-step form for reporting violence or aggression against a child. The report goes to the duty unit of the relevant regional directorate or to the Cybercrime Directorate, plus a directory of all regional directorates.",
         body,
+        head_extra=(TURNSTILE_SCRIPT if TURNSTILE_SITEKEY else ""),
     )
 
 
@@ -2757,6 +2963,7 @@ def main():
     build_campaigns()
     build_404()
     build_extras()
+    write_worker_recipients()
     print("Done.")
 
 

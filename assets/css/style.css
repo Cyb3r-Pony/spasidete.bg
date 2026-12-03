@@ -1040,6 +1040,131 @@ html[data-lang="en"] [lang="bg"] { display: none !important; }
 .dirtable .t-addr { color: var(--ink-2); }
 .muted { color: var(--ink-3); }
 
+/* ---------- Формулярът в три стъпки / the three-step form ---------- */
+.formwrap {
+  max-width: 760px; margin: 0 auto;
+  border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden;
+  background: var(--bg);
+}
+
+.stepper {
+  display: flex; align-items: center; gap: 10px; list-style: none;
+  margin: 0; padding: 18px clamp(18px, 3vw, 34px);
+  background: var(--bg-alt); border-bottom: 1px solid var(--line);
+  counter-reset: none; font-size: .92rem;
+}
+.stepper__i {
+  display: flex; align-items: center; gap: 9px; color: var(--ink-3); flex: 0 1 auto; min-width: 0;
+}
+.stepper__i + .stepper__i::before {
+  content: ""; width: clamp(12px, 5vw, 64px); height: 1px; background: var(--line);
+  margin-right: 10px; flex: none;
+}
+.stepper__n {
+  width: 26px; height: 26px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; font-size: .82rem; font-weight: 600;
+  background: var(--bg); border: 1px solid var(--line); color: var(--ink-3);
+}
+.stepper__i.is-on { color: var(--ink); font-weight: 600; }
+.stepper__i.is-on .stepper__n { background: var(--blue); border-color: var(--blue); color: #fff; }
+.stepper__i.is-done .stepper__n { background: var(--navy); border-color: var(--navy); color: #fff; }
+.stepper__i.is-done { color: var(--ink-2); }
+
+.sigform { margin: 0; padding: clamp(22px, 3vw, 38px); }
+.formstep__head { margin-bottom: 26px; }
+.formstep__head h2 { font-size: clamp(1.35rem, 1.2rem + .7vw, 1.75rem); margin-bottom: .35em; }
+.formstep__head .lede { margin: 0; font-size: 1rem; }
+
+/* Картите с вида на случая / the case cards */
+.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.casecard {
+  display: flex; align-items: flex-start; gap: 13px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--r-sm); padding: 16px 44px 16px 16px;
+  position: relative; transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.casecard:hover { border-color: var(--ink-3); }
+.casecard input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.casecard__ico { color: var(--blue); display: flex; flex: none; margin-top: 1px; }
+.casecard__text { min-width: 0; }
+.casecard__title { display: block; font-weight: 600; font-size: .98rem; color: var(--ink); letter-spacing: -.01em; }
+.casecard__desc { display: block; font-size: .85rem; color: var(--ink-2); line-height: 1.5; margin-top: 5px; }
+.casecard__dot {
+  position: absolute; top: 18px; right: 16px; width: 19px; height: 19px; border-radius: 50%;
+  border: 1.5px solid var(--line); flex: none; transition: border-color .15s ease;
+}
+.casecard__dot::after {
+  content: ""; position: absolute; inset: 3.5px; border-radius: 50%;
+  background: var(--blue); transform: scale(0); transition: transform .15s ease;
+}
+.casecard:has(input:checked) { border-color: var(--blue); background: var(--sky); box-shadow: inset 0 0 0 1px var(--blue); }
+.casecard:has(input:checked) .casecard__dot { border-color: var(--blue); }
+.casecard:has(input:checked) .casecard__dot::after { transform: scale(1); }
+.casecard:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* Връзките към случая / the links */
+.linkrow { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.linkrow input { flex: 1 1 auto; }
+.linkrow__rm { flex: none; font-size: 1.1rem; line-height: 1; padding: .34em .7em; }
+#addlink { display: inline-flex; align-items: center; gap: 7px; }
+
+.counter { color: var(--ink-3); }
+
+/* Получателят в прегледа / the recipient in the review */
+.recipient {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  padding: 16px 18px; border-radius: var(--r-sm);
+  background: var(--sky); border: 1px solid var(--line-soft); margin-bottom: 24px;
+}
+.recipient__lbl { font-size: .82rem; color: var(--ink-2); text-transform: uppercase; letter-spacing: .05em; width: 100%; }
+.recipient strong { font-size: 1.05rem; color: var(--ink); }
+.recipient__mail { font-size: .92rem; color: var(--blue); overflow-wrap: anywhere; }
+
+/* Прегледът / the review list */
+.review { margin: 0; display: grid; grid-template-columns: minmax(130px, 32%) 1fr; gap: 0; }
+.review dt {
+  font-size: .82rem; color: var(--ink-3); padding: 12px 16px 12px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.review dd {
+  margin: 0; padding: 12px 0; font-size: .95rem; color: var(--ink);
+  border-top: 1px solid var(--line-soft); overflow-wrap: anywhere; white-space: pre-wrap;
+}
+.review dt:first-of-type, .review dd:first-of-type { border-top: 0; }
+.review a { overflow-wrap: anywhere; }
+
+.formnav { display: flex; align-items: center; gap: 12px; margin-top: 30px; }
+.formnav__sp { flex: 1 1 auto; }
+
+/* Потвърждението / the confirmation */
+.sigdone { padding: clamp(28px, 4vw, 48px); text-align: left; }
+.sigdone:focus { outline: none; }
+.sigdone__ico {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--sky); color: var(--blue); margin-bottom: 18px;
+}
+.sigdone h2 { margin-bottom: .3em; }
+.sigdone .lede { margin-bottom: 24px; }
+.sigdone .review { margin-bottom: 20px; }
+
+@media (max-width: 620px) {
+  /* На тесен екран остава видим само надписът на текущата стъпка, за да не
+     излиза лентата извън екрана.
+     On a narrow screen only the current step keeps its label, so the bar
+     does not run off the edge. */
+  .stepper { font-size: .88rem; padding-inline: 16px; gap: 8px; }
+  .stepper__i + .stepper__i::before { width: 14px; margin-right: 8px; }
+  .stepper__i { flex: 0 0 auto; min-width: 0; }
+  .stepper__i:not(.is-on) span[lang] { display: none !important; }
+  .stepper__i.is-on span[lang] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cases { grid-template-columns: 1fr; }
+  .review { grid-template-columns: 1fr; gap: 0; }
+  .review dt { padding-bottom: 0; border-top: 1px solid var(--line-soft); }
+  .review dd { padding-top: 4px; border-top: 0; }
+  .review dt:first-of-type { border-top: 0; }
+  .formnav { flex-wrap: wrap; }
+  .formnav .btn { flex: 1 1 auto; }
+}
+
 /* ==========================================================
    30. Кампании и видео / campaigns and video
    ========================================================== */

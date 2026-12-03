@@ -447,6 +447,50 @@ CITIZENS_CLOSING_EN = (
 )
 
 # ==========================================================================
+#  Видове случаи във формуляра / the case types in the report form
+#  (id, bg, en, икона, получател: "cyber" | "region")
+# ==========================================================================
+
+CASE_TYPES = [
+    ("online",     "Тормоз в интернет",      "Bullying online",            "phone",  "cyber",
+     "Обиди, заплахи и унижение в социалните мрежи, чатовете и игрите; фалшиви профили; разпространение на снимки или записи.",
+     "Insults, threats and humiliation on social networks, in chats and games; fake profiles; the spreading of photos or recordings."),
+    ("school",     "Насилие в училище",      "Violence at school",         "school", "region",
+     "Побой, системен тормоз, заплахи или изолиране в училище, в двора или по пътя до него.",
+     "Assault, systematic bullying, threats or exclusion at school, in the yard or on the way there."),
+    ("home",       "Насилие у дома",         "Violence at home",           "home",   "region",
+     "Физическо, психическо или сексуално насилие в семейството, пренебрегване, дете, което е свидетел на домашно насилие.",
+     "Physical, psychological or sexual violence in the family, neglect, a child witnessing domestic violence."),
+    ("sextortion", "Изнудване и подмамване", "Extortion and grooming",     "lock",   "cyber",
+     "Изнудване с интимни снимки, подмамване на дете онлайн, склоняване към срещи или към изпращане на снимки.",
+     "Extortion with intimate images, online grooming, pressure to meet or to send photos."),
+    ("threats",    "Заплахи и опасни групи", "Threats and dangerous groups", "warn", "region",
+     "Заплахи за живота и здравето, въвличане в група, която подтиква към насилие, към самонараняване или към престъпление.",
+     "Threats to life and health, drawing a child into a group that pushes towards violence, self-harm or crime."),
+    ("other",      "Друго / не съм сигурен", "Other / not sure",           "chat",   "region",
+     "Случаят не се вписва в предишните или не сте сигурни как да го определите. Опишете го с ваши думи.",
+     "The case does not fit the ones above, or you are not sure how to describe it. Tell it in your own words."),
+]
+
+# Връзката на подателя със случая / the reporter's relation to the case
+RELATIONS = [
+    ("child",    "Дете или младеж съм",       "I am a child or a young person"),
+    ("parent",   "Родител или близък съм",    "I am a parent or a relative"),
+    ("teacher",  "Учител или специалист съм", "I am a teacher or a specialist"),
+    ("witness",  "Свидетел съм",              "I am a witness"),
+    ("other",    "Друга",                     "Other"),
+]
+
+# Получателят при случай в интернет / the recipient for an online case
+CYBER = {
+    "mail": "gdbop@mvr.bg",
+    "bg": "Дирекция „Киберпрестъпност“, ГДБОП",
+    "en": "Cybercrime Directorate, GDBOP",
+    "tel": "02 982 83 63",
+    "addr": "бул. „Цариградско шосе“ № 133А, гр. София",
+}
+
+# ==========================================================================
 #  Кампании на МВР / Ministry of Interior campaigns
 # ==========================================================================
 
