@@ -383,6 +383,7 @@ FOOT = """</main>
           <li><a href="tel:+35929828363">+359 2 982 83 63</a></li>
           <li><a href="mailto:spasidete@cybercrime.bg">spasidete@cybercrime.bg</a></li>
         </ul>
+        {f_staff}
       </div>
     </div>
 
@@ -430,6 +431,12 @@ SITE_BASE = "https://cyb3r-pony.github.io/spasidete.bg/"
 # public Cloudflare Turnstile key; empty removes the check (the Worker must
 # then run without TURNSTILE_SECRET too).
 # --------------------------------------------------------------------------
+# Връзката към служебната система на поддомейн (вход с име и парола).
+# Празна стойност маха бутона от футъра.
+# The link to the staff system on a subdomain (name and password login).
+# An empty value removes the button from the footer.
+STAFF_URL = "https://vhod.spasidete.bg/"
+
 REPORT_ENDPOINT = "https://api.spasidete.bg/report"
 TURNSTILE_SITEKEY = ""
 
@@ -532,6 +539,8 @@ def page(filename, title_bg, title_en, desc_bg, desc_en, body, preload="", head_
         f_site_links=site_links,
         f_h_inst=h(2, "Институции", "Institutions"),
         f_h_contact=h(2, "Контакт", "Contact"),
+        f_staff=(('<a class="btn btn--ghost btn--sm footer__staff" href="%s" rel="noopener">%s</a>'
+                  % (STAFF_URL, bi("Служебен вход", "Staff login"))) if STAFF_URL else ""),
         f_addr=bi(
             "гр. София 1784, бул. „Цариградско шосе“ № 133А",
             "133A Tsarigradsko shose Blvd., Sofia 1784, Bulgaria",
@@ -2758,8 +2767,8 @@ def build_report():
         l_phone=bi("Телефон", "Phone"),
         l_email=bi("Електронна поща", "E-mail"),
         l_age=bi("Вашата възраст", "Your age"),
-        hint_sender=bi("Сигналът не е анонимен. Данните са нужни на дирекцията, за да провери сигнала и да поиска уточнения от вас.",
-                       "A report is not anonymous. The directorate needs these details in order to check the report and to ask you for clarification."),
+        hint_sender=bi("Вашата анонимност и сигурност са гарантирани. Вашите лични данни са необходими на правоохранителните органи, за да проверят сигнала Ви и да се свържат с Вас при необходимост.",
+                       "Your anonymity and safety are guaranteed. Your personal data are needed by the law-enforcement authorities in order to check your report and to contact you if necessary."),
         h3=h(2, "Преглед и изпращане", "Review and send"),
         p3=p("Прочетете написаното още веднъж. След изпращането не може да бъде поправено.",
              "Read it through once more. It cannot be corrected after it is sent.", cls="lede"),
@@ -2772,12 +2781,10 @@ def build_report():
         note_false=bi(
             "<strong>Преди да изпратите:</strong> съзнателното подаване на неверен сигнал е престъпление. "
             "Набедяването на човек в престъпление, което не е извършил, се наказва по чл. 286 от Наказателния кодекс, "
-            "а подаването на неверни повиквания и сигнали до органите на реда, по чл. 326. "
-            "Сигналът тръгва с вашите данни и подлежи на проверка.",
+            "а подаването на неверни повиквания и сигнали до органите на реда, по чл. 326.",
             "<strong>Before you send:</strong> knowingly filing a false report is a criminal offence. Falsely accusing "
             "someone of a crime they did not commit is punishable under Article 286 of the Criminal Code, and false "
-            "calls and alerts to the authorities under Article 326. The report goes out with your details and is "
-            "subject to verification."),
+            "calls and alerts to the authorities under Article 326."),
         l_accept=bi("Запознат/а съм с последиците от подаването на неверен сигнал и потвърждавам, че посочените от мен данни са верни.",
                     "I have read the consequences of filing a false report and confirm that the details I have given are true."),
         turnstile=turnstile,

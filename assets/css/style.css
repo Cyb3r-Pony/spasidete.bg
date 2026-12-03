@@ -1031,6 +1031,10 @@ html[data-lang="en"] [lang="bg"] { display: none !important; }
 .sidepanel dd:last-of-type { border-bottom: 0; padding-bottom: 0; }
 .sidepanel dd small { display: block; color: var(--ink-3); font-size: .78rem; line-height: 1.45; margin-top: 4px; }
 
+/* Дискретен вход към служебната система, във футъра под „Контакт“.
+   A discreet way into the staff system, in the footer under "Contact". */
+.footer__staff { margin-top: 16px; }
+
 .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .dirtable { width: 100%; border-collapse: collapse; font-size: .92rem; min-width: 640px; }
 .dirtable th, .dirtable td { text-align: left; padding: 13px 16px 13px 0; border-top: 1px solid var(--line-soft); vertical-align: top; }
