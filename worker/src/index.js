@@ -132,7 +132,15 @@ const json = (body, status, headers) =>
 /* ---------- проверка на Turnstile / Turnstile check ---------- */
 
 async function checkTurnstile(env, token, ip) {
-  if (!env.TURNSTILE_SECRET) return true; // проверката е изключена
+  // Липсващ ключ не бива да значи „всичко минава“ по невнимание: без
+  // TURNSTILE_SECRET Worker-ът работи само ако някой изрично е сложил
+  // ALLOW_NO_CAPTCHA = "true" в wrangler.toml.
+  // A missing key must not quietly mean "everything passes": without
+  // TURNSTILE_SECRET the Worker runs only if someone has explicitly set
+  // ALLOW_NO_CAPTCHA = "true" in wrangler.toml.
+  if (!env.TURNSTILE_SECRET) {
+    return env.ALLOW_NO_CAPTCHA === 'true' ? true : 'unconfigured';
+  }
   if (!token) return false;
   const body = new FormData();
   body.append('secret', env.TURNSTILE_SECRET);
@@ -383,6 +391,10 @@ export default {
 
     const ip = request.headers.get('CF-Connecting-IP') || '';
     const passed = await checkTurnstile(env, body.token, ip);
+    if (passed === 'unconfigured') {
+      console.log('turnstile is not configured and ALLOW_NO_CAPTCHA is not set');
+      return json({ ok: false, error: 'unconfigured' }, 503, c.headers);
+    }
     if (!passed) return json({ ok: false, error: 'captcha' }, 403, c.headers);
 
     // --- почистване и проверка на полетата / cleaning and validation ---

@@ -434,6 +434,9 @@ python3 tools/make-images.py
 ## Изпращане на сигналите
 
 Формулярът на `report.html` праща сигнала към Cloudflare Worker, който изпраща
-писмото от `report@spasidete.bg`. Кодът и инструкцията за настройка са в
-[`worker/`](worker/README.md). Докато Worker-ът не е качен, формулярът работи
-през пощенската програма на посетителя.
+писмото от `report@spasidete.bg`, със снимките като прикачени файлове. Докато
+Worker-ът не е качен, формулярът работи през пощенската програма на посетителя.
+
+* [`worker/SETUP.md`](worker/SETUP.md) — пускането стъпка по стъпка
+* [`worker/ARCHITECTURE.md`](worker/ARCHITECTURE.md) — как работи и защо
+* [`worker/README.md`](worker/README.md) — кодът и настройките

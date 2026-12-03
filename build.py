@@ -3009,6 +3009,12 @@ def main():
     build_404()
     build_extras()
     write_worker_recipients()
+    if REPORT_ENDPOINT and not TURNSTILE_SITEKEY:
+        print("")
+        print("  ВНИМАНИЕ: сигналите се пращат към %s," % REPORT_ENDPOINT)
+        print("  но TURNSTILE_SITEKEY е празен, тоест формулярът няма проверка за робот.")
+        print("  Сложете ключа от Cloudflare → Turnstile в build.py и пуснете build-а пак.")
+        print("")
     print("Done.")
 
 

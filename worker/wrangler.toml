@@ -17,6 +17,12 @@ ALLOWED_ORIGINS = "https://spasidete.bg,https://www.spasidete.bg,https://cyb3r-p
 MAIL_FROM = "report@spasidete.bg"
 MAIL_FROM_NAME = "СпасиДете.БГ"
 
+# Позволява работа без Turnstile. Махнете реда в мига, в който сложите
+# TURNSTILE_SECRET: докато го има, формата приема сигнали без проверка.
+# Allows running without Turnstile. Remove the line the moment you set
+# TURNSTILE_SECRET: while it is here, the form takes reports unchecked.
+ALLOW_NO_CAPTCHA = "true"
+
 # За проба: всички писма отиват на този адрес вместо на дирекциите.
 # Махнете реда, щом сте готови за истинско изпращане.
 # For testing: every letter goes to this address instead of the directorates.
