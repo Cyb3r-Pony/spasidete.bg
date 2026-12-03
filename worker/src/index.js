@@ -22,6 +22,7 @@
    ============================================================ */
 
 import { ALLOWED_TO } from './recipients.js';
+import { collectImages, toBase64, FILE_LIMITS } from './images.js';
 
 const MAX = {
   what: 5000,
@@ -189,6 +190,20 @@ function textBody(d, ref, recipientName) {
     L.push('--- ВРЪЗКИ ---');
     d.links.forEach((u, i) => L.push(`${i + 1}. ${u}`));
   }
+  const im = d.images || { files: [], rejected: [] };
+  if (im.files.length) {
+    L.push('');
+    L.push('--- ПРИКАЧЕНИ СНИМКИ ---');
+    im.files.forEach((f, i) =>
+      L.push(`${i + 1}. ${f.filename} (${Math.max(1, Math.round(f.size / 1024))} KB${f.width ? `, ${f.width}x${f.height}` : ''})`));
+    L.push('Снимките са прекодирани в браузъра на подателя: запазена е само');
+    L.push('картината, без скритите данни от файла.');
+  }
+  if (im.rejected.length) {
+    L.push('');
+    L.push('--- НЕПРИЕТИ ФАЙЛОВЕ ---');
+    im.rejected.forEach((r) => L.push(`${r.name}: ${r.why}`));
+  }
   L.push('');
   L.push('--- ПОДАТЕЛ ---');
   for (const [k, v] of senderFields(d)) L.push(`${k}: ${v}`);
@@ -235,6 +250,25 @@ function htmlBody(d, ref, recipientName) {
       )
     : '';
 
+  const im = d.images || { files: [], rejected: [] };
+  const shots = im.files.length
+    ? section(
+        `Прикачени снимки (${im.files.length})`,
+        `<ol style="margin:0;padding-left:20px;font:400 15px/1.8 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1d1d1f">${im.files
+          .map((f) => `<li>${esc(f.filename)} <span style="color:#6e6e73">· ${Math.max(1, Math.round(f.size / 1024))} KB${f.width ? ` · ${f.width}×${f.height}` : ''}</span></li>`)
+          .join('')}</ol>
+         <p style="margin:10px 0 0;font:400 13px/1.6 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#6e6e73">Снимките са прикачени към това писмо. Прекодирани са в браузъра на подателя: запазена е само картината, без скритите данни от файла. Подателят е декларирал, че не съдържат интимни снимки на дете.</p>`
+      )
+    : '';
+  const bad = im.rejected.length
+    ? section(
+        'Неприети файлове',
+        `<ul style="margin:0;padding-left:20px;font:400 14px/1.7 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#a01f17">${im.rejected
+          .map((r) => `<li>${esc(r.name)}: ${esc(r.why)}</li>`)
+          .join('')}</ul>`
+      )
+    : '';
+
   return `<!doctype html>
 <html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Сигнал ${esc(ref)}</title></head>
@@ -257,6 +291,8 @@ function htmlBody(d, ref, recipientName) {
       ${section('Обстоятелства', facts)}
       ${section('Описание на случая', `<div style="font:400 15px/1.7 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1d1d1f;white-space:pre-wrap;background:#fafafa;border:1px solid #ececf0;border-radius:8px;padding:16px 18px">${esc(d.what)}</div>`)}
       ${links}
+      ${shots}
+      ${bad}
       ${section('Подател', sender)}
 
       <p style="margin:26px 0 0;font:400 13px/1.6 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#6e6e73;border-top:1px solid #ececf0;padding-top:16px">
@@ -290,7 +326,7 @@ function receiptHtml(d, ref, recipientName) {
 
 /* ---------- Resend ---------- */
 
-async function sendMail(env, { to, replyTo, subject, html, text }) {
+async function sendMail(env, { to, replyTo, subject, html, text, attachments }) {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -304,6 +340,7 @@ async function sendMail(env, { to, replyTo, subject, html, text }) {
       subject,
       html,
       text,
+      attachments: attachments && attachments.length ? attachments : undefined,
     }),
   });
   if (!r.ok) {
@@ -324,9 +361,22 @@ export default {
     if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405, c.headers);
     if (!c.ok) return json({ ok: false, error: 'origin' }, 403, c.headers);
 
+    // Формулярът праща multipart: частта „report“ носи JSON-а, а частите
+    // „file0…file4“ носят снимките. Приемаме и чист JSON, за да може да се
+    // подава сигнал и без снимки от друг клиент.
+    // The form sends multipart: the "report" part carries the JSON and the
+    // "file0…file4" parts carry the images. Plain JSON is accepted too, so a
+    // report without images can come from another client.
     let body;
+    let form = null;
+    const ctype = request.headers.get('Content-Type') || '';
     try {
-      body = await request.json();
+      if (ctype.includes('multipart/form-data')) {
+        form = await request.formData();
+        body = JSON.parse(form.get('report') || '{}');
+      } else {
+        body = await request.json();
+      }
     } catch (e) {
       return json({ ok: false, error: 'json' }, 400, c.headers);
     }
@@ -373,12 +423,37 @@ export default {
     d.sentAt = new Date().toLocaleString('bg-BG', { timeZone: 'Europe/Sofia' });
     d.date = bgDate(d.date);
 
+    let images = { files: [], rejected: [] };
+    if (form) {
+      try {
+        images = await collectImages(form, ref);
+      } catch (e) {
+        console.log('images failed', String(e).slice(0, 200));
+        return json({ ok: false, error: 'files' }, 400, c.headers);
+      }
+    }
+    if (images.files.length && !body.imgdecl) {
+      return json({ ok: false, error: 'imgdecl' }, 400, c.headers);
+    }
+    d.images = images;
+
     const subject = `Сигнал ${ref} · ${CASE_LABELS[d.caseId]}${d.region ? ' · ' + d.region : ''}`;
     const text = textBody(d, ref, recipientName);
     const html = htmlBody(d, ref, recipientName);
 
     try {
-      await sendMail(env, { to, replyTo: d.email, subject, html, text });
+      await sendMail(env, {
+        to,
+        replyTo: d.email,
+        subject,
+        html,
+        text,
+        attachments: images.files.map((f) => ({
+          filename: f.filename,
+          content: toBase64(f.bytes),
+          content_type: f.contentType,
+        })),
+      });
     } catch (err) {
       console.log('send failed', String(err).slice(0, 300));
       return json({ ok: false, error: 'send' }, 502, c.headers);

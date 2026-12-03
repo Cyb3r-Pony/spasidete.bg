@@ -551,6 +551,12 @@
         if (age && !/^\d{1,3}$/.test(age)) {
           return focusFail('f-age', t('Възрастта се попълва с цифри.', 'The age is entered in digits.'));
         }
+        var fp = filesProblem();
+        if (fp) {
+          var dcl = document.getElementById('f-imgdecl');
+          if (dcl && !dcl.checked && !declBox.hidden) { dcl.focus(); }
+          return (say(fp, false), false);
+        }
         return true;
       }
       var acc = document.getElementById('f-accept');
@@ -615,6 +621,176 @@
       if (rows.length > 1) { rm.closest('.linkrow').remove(); refreshLinkRows(); }
     });
     refreshLinkRows();
+
+    /* ----- снимки към сигнала / the images with the report ----- */
+
+    var MAX_FILES = 5;
+    var MAX_BYTES = Math.round(1.5 * 1024 * 1024);   // след прекодирането
+    var MAX_SIDE = 2000;                              // по-дългата страна в пиксели
+    var shots = [];                                   // [{name, type, blob, url}]
+
+    var fileInput = document.getElementById('f-files');
+    var dropBox = document.getElementById('drop');
+    var shotList = document.getElementById('shots');
+    var shotNote = document.getElementById('shots-note');
+    var declBox = document.getElementById('imgdecl');
+
+    function kb(n) {
+      if (n >= 1024 * 1024) { return (n / 1024 / 1024).toFixed(1) + ' MB'; }
+      return Math.max(1, Math.round(n / 1024)) + ' KB';
+    }
+
+    // Прекодирането изхвърля всичко освен самата картина: скритите данни в
+    // файла (включително мястото на снимане) и всичко, закачено след края на
+    // изображението, не оцеляват.
+    // Re-encoding throws away everything but the picture itself: the hidden
+    // data inside the file (including where it was taken) and anything
+    // appended after the end of the image do not survive.
+    function reencode(file) {
+      return new Promise(function (resolve, reject) {
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          URL.revokeObjectURL(url);
+          var w = img.naturalWidth, h = img.naturalHeight;
+          if (!w || !h) { reject(new Error('empty')); return; }
+          var scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * scale));
+          var ch = Math.max(1, Math.round(h * scale));
+          var cv = document.createElement('canvas');
+          cv.width = cw; cv.height = ch;
+          var cx = cv.getContext('2d');
+          cx.drawImage(img, 0, 0, cw, ch);
+          // Екранните снимки остават PNG, за да е четлив текстът по тях;
+          // снимките от камера стават JPEG.
+          // Screenshots stay PNG so the text on them stays readable; camera
+          // photos become JPEG.
+          var keepPng = /png/i.test(file.type);
+          var done = function (blob) {
+            if (!blob) { reject(new Error('encode')); return; }
+            if (blob.size > MAX_BYTES && keepPng) {
+              cv.toBlob(function (jpg) {
+                resolve(jpg && jpg.size < blob.size ? jpg : blob);
+              }, 'image/jpeg', 0.85);
+              return;
+            }
+            resolve(blob);
+          };
+          if (keepPng) { cv.toBlob(done, 'image/png'); }
+          else { cv.toBlob(done, 'image/jpeg', 0.82); }
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode')); };
+        img.src = url;
+      });
+    }
+
+    function renderShots() {
+      shotList.innerHTML = '';
+      for (var i = 0; i < shots.length; i++) {
+        (function (s, idx) {
+          var li = document.createElement('li');
+          li.className = 'shot' + (s.blob.size > MAX_BYTES ? ' is-bad' : '');
+          var im = document.createElement('img');
+          im.className = 'shot__img'; im.src = s.url; im.alt = '';
+          var meta = document.createElement('div');
+          meta.className = 'shot__meta';
+          var nm = document.createElement('span');
+          nm.className = 'shot__name'; nm.textContent = s.name;
+          var sz = document.createElement('span');
+          sz.className = 'shot__size';
+          sz.textContent = s.blob.size > MAX_BYTES
+            ? t('твърде голяма (' + kb(s.blob.size) + '), махнете я',
+                'too large (' + kb(s.blob.size) + '), please remove it')
+            : kb(s.blob.size);
+          meta.appendChild(nm); meta.appendChild(sz);
+          var rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'btn btn--ghost btn--sm shot__rm';
+          rm.textContent = '\u00d7';
+          rm.setAttribute('aria-label', t('Махни ', 'Remove ') + s.name);
+          rm.addEventListener('click', function () {
+            URL.revokeObjectURL(shots[idx].url);
+            shots.splice(idx, 1);
+            renderShots();
+          });
+          li.appendChild(im); li.appendChild(meta); li.appendChild(rm);
+          shotList.appendChild(li);
+        })(shots[i], i);
+      }
+      var total = shots.reduce(function (a, s) { return a + s.blob.size; }, 0);
+      shotNote.textContent = shots.length
+        ? t(shots.length + ' от ' + MAX_FILES + ' снимки · общо ' + kb(total),
+            shots.length + ' of ' + MAX_FILES + ' images · ' + kb(total) + ' in total')
+        : '';
+      if (declBox) {
+        declBox.hidden = shots.length === 0;
+        if (!shots.length) { document.getElementById('f-imgdecl').checked = false; }
+      }
+      if (fileInput) { fileInput.disabled = shots.length >= MAX_FILES; }
+    }
+
+    function addFiles(list) {
+      var queue = [];
+      for (var i = 0; i < list.length; i++) { queue.push(list[i]); }
+      var skipped = 0;
+      var next = function () {
+        if (!queue.length) {
+          renderShots();
+          if (skipped) {
+            say(t('Приемат се само PNG, JPEG и WebP, най-много ' + MAX_FILES + ' файла.',
+                  'Only PNG, JPEG and WebP are accepted, at most ' + MAX_FILES + ' files.'), false);
+          }
+          return;
+        }
+        var f = queue.shift();
+        if (shots.length >= MAX_FILES || !/^image\/(png|jpe?g|webp)$/i.test(f.type)) {
+          skipped++; next(); return;
+        }
+        reencode(f).then(function (blob) {
+          var ext = blob.type === 'image/png' ? 'png' : 'jpg';
+          shots.push({
+            name: (f.name || 'image').replace(/\.[^.]+$/, '').slice(0, 40) + '.' + ext,
+            type: blob.type,
+            blob: blob,
+            url: URL.createObjectURL(blob)
+          });
+          next();
+        }).catch(function () { skipped++; next(); });
+      };
+      next();
+    }
+
+    if (fileInput) {
+      fileInput.addEventListener('change', function () {
+        addFiles(this.files);
+        this.value = '';
+      });
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        dropBox.addEventListener(ev, function (e) { e.preventDefault(); dropBox.classList.add('is-over'); });
+      });
+      ['dragleave', 'drop'].forEach(function (ev) {
+        dropBox.addEventListener(ev, function (e) { e.preventDefault(); dropBox.classList.remove('is-over'); });
+      });
+      dropBox.addEventListener('drop', function (e) {
+        if (e.dataTransfer && e.dataTransfer.files) { addFiles(e.dataTransfer.files); }
+      });
+    }
+
+    function filesProblem() {
+      if (!shots.length) { return ''; }
+      for (var i = 0; i < shots.length; i++) {
+        if (shots[i].blob.size > MAX_BYTES) {
+          return t('Снимка „' + shots[i].name + '“ е твърде голяма. Махнете я или качете по-малка.',
+                   'The image "' + shots[i].name + '" is too large. Remove it or upload a smaller one.');
+        }
+      }
+      var decl = document.getElementById('f-imgdecl');
+      if (decl && !decl.checked) {
+        return t('Моля, потвърдете декларацията за прикачените снимки.',
+                 'Please confirm the declaration about the attached images.');
+      }
+      return '';
+    }
 
     /* ----- броячът на описанието и ограничението на датата ----- */
     /* ----- the description counter and the date limit ----- */
@@ -693,6 +869,7 @@
         [t('Час или период', 'Time or period'), v.when],
         [t('Какво се е случило', 'What happened'), v.what],
         [t('Връзки', 'Links'), v.links.join('\n')],
+        [t('Снимки', 'Images'), shots.map(function (s) { return s.name; }).join('\n')],
         [t('Три имена', 'Full name'), v.name],
         [t('Телефон', 'Phone'), v.phone],
         [t('Електронна поща', 'E-mail'), v.email],
@@ -740,6 +917,11 @@
         out.push(L ? 'Links:' : 'Връзки:');
         for (var i = 0; i < v.links.length; i++) { out.push('  ' + v.links[i]); }
       }
+      if (shots.length) {
+        out.push('');
+        out.push(L ? 'Attached images:' : 'Прикачени снимки:');
+        for (var k = 0; k < shots.length; k++) { out.push('  ' + shots[k].name); }
+      }
       out.push('');
       out.push(L ? 'Submitted by:' : 'Подател:');
       out.push('  ' + (L ? 'Name: ' : 'Три имена: ') + v.name);
@@ -766,8 +948,10 @@
       form.hidden = true;
       done.hidden = false;
       document.getElementById('done-lede').textContent = viaMail
-        ? t('Писмото е отворено в пощенската ви програма. Прегледайте го и натиснете „Изпрати“ там, за да стигне до дирекцията.',
-            'The letter has been opened in your mail program. Review it and press Send there so it reaches the directorate.')
+        ? t('Писмото е отворено в пощенската ви програма. Прегледайте го и натиснете „Изпрати“ там, за да стигне до дирекцията.' +
+            (shots.length ? ' Снимките не могат да тръгнат по този път, прикачете ги към писмото на ръка.' : ''),
+            'The letter has been opened in your mail program. Review it and press Send there so it reaches the directorate.' +
+            (shots.length ? ' The images cannot travel this way, so attach them to the letter yourself.' : ''))
         : t('Сигналът е изпратен до дежурната част. Копие е на път към вашата електронна поща.',
             'The report has been sent to the duty unit. A copy is on its way to your e-mail address.');
       var rows = [];
@@ -794,6 +978,10 @@
     }
 
     function sendByMail(rec) {
+      // Пощенската програма не приема прикачени файлове през mailto:, затова
+      // при резервния път снимките остават при подателя.
+      // A mail program takes no attachments through mailto:, so on the
+      // fallback path the images stay with the sender.
       // Резервният път: писмо от пощенската програма на посетителя.
       // The fallback: a letter from the visitor's own mail program.
       var v = values();
@@ -836,14 +1024,25 @@
       payload.recipient = rec.mail;
       payload.recipientName = rec.dir;
       payload.token = turnstileToken();
+      payload.imgdecl = shots.length > 0;
+      payload.images = shots.map(function (s) { return s.name; });
+
+      // Снимките вървят като multipart; без тях пращаме същия JSON под
+      // името „report“, за да е един и същ пътят от страната на Worker-а.
+      // The images go as multipart; without them the same JSON goes under the
+      // name "report", so the Worker has a single path to handle.
+      var fd = new FormData();
+      fd.append('report', JSON.stringify(payload));
+      for (var si = 0; si < shots.length; si++) {
+        fd.append('file' + si, shots[si].blob, shots[si].name);
+      }
 
       var ctrl = ('AbortController' in window) ? new AbortController() : null;
-      var timer = window.setTimeout(function () { if (ctrl) { ctrl.abort(); } }, 20000);
+      var timer = window.setTimeout(function () { if (ctrl) { ctrl.abort(); } }, 45000);
 
       fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: fd,
         signal: ctrl ? ctrl.signal : undefined
       }).then(function (r) {
         return r.json().then(function (data) { return { ok: r.ok, data: data }; });

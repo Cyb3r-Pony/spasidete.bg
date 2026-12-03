@@ -208,6 +208,7 @@ ICON = {
     "warn": _SVG % (22, 22, '<path d="M12 3.6 22 20.4H2Z"/><line x1="12" y1="10" x2="12" y2="14.4"/><circle cx="12" cy="17.3" r="1" fill="currentColor" stroke="none"/>'),
     "chat": _SVG % (22, 22, '<path d="M4 5.5h16v11H9.5L5 20.4V16.5H4Z"/><line x1="8" y1="9.5" x2="16" y2="9.5"/><line x1="8" y1="12.8" x2="13" y2="12.8"/>'),
     "check": _SVG % (18, 18, '<polyline points="4 12.5 9.5 18 20 6.5"/>'),
+    "image": _SVG % (24, 24, '<rect x="3" y="4.5" width="18" height="15" rx="2.4"/><circle cx="8.6" cy="10" r="1.6"/><path d="M3.4 16.6 8.5 12l3.6 3.2 3.4-3 4.9 4.4"/>'),
     "plus": _SVG % (16, 16, '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'),
 }
 
@@ -470,7 +471,7 @@ def _csp():
         origin = "/".join(REPORT_ENDPOINT.split("/")[:3])
         connect.append(origin)
     return ("default-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; "
-            "img-src 'self' data: https://i.ytimg.com https://i9.ytimg.com; "
+            "img-src 'self' data: blob: https://i.ytimg.com https://i9.ytimg.com; "
             "style-src 'self' 'unsafe-inline'; script-src %s; frame-src %s; connect-src %s"
             % (" ".join(script), " ".join(frame), " ".join(connect)))
 
@@ -2558,6 +2559,28 @@ def build_report():
           </fieldset>
 
           <fieldset class="field fieldset">
+            <legend>{lg_files}</legend>
+            <p class="hint" style="margin:0 0 14px">{hint_files}</p>
+            <div class="callout callout--amber" style="margin:0 0 16px;padding:14px 16px">{warn_files}</div>
+
+            <div class="drop" id="drop">
+              <input type="file" id="f-files" name="files" accept="image/png,image/jpeg,image/webp"
+                     multiple class="drop__input">
+              <label for="f-files" class="drop__label">
+                <span class="drop__ico" aria-hidden="true">{ic_img}</span>
+                <span class="drop__text"><strong>{l_pick}</strong><span class="hint">{l_drop}</span></span>
+              </label>
+            </div>
+            <ul class="shots" id="shots"></ul>
+            <p class="hint" id="shots-note"></p>
+
+            <div class="field field--check" id="imgdecl" hidden>
+              <input type="checkbox" id="f-imgdecl" name="imgdecl">
+              <label for="f-imgdecl">{l_imgdecl} <span class="req" aria-hidden="true">*</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field fieldset">
             <legend>{lg_sender}</legend>
             <div class="field">
               <label for="f-name">{l_name} <span class="req" aria-hidden="true">*</span></label>
@@ -2708,6 +2731,28 @@ def build_report():
         l_rmlink="Премахни връзката / remove the link",
         l_addlink=bi("Добави още връзка", "Add another link"),
         ic_plus=ICON["plus"],
+        lg_files=bi("Снимки към сигнала", "Images with the report"),
+        hint_files=bi(
+            "До пет изображения, PNG, JPEG или WebP. Най-полезни са екранните снимки на съобщенията, "
+            "профилите и публикациите, на които се виждат датата, часът и потребителското име. "
+            "Сайтът прекодира всяка снимка в браузъра ви, преди да я изпрати: запазва се само картината, "
+            "а скритите данни в файла, включително мястото на снимане, отпадат.",
+            "Up to five images, PNG, JPEG or WebP. The most useful are screenshots of the messages, profiles "
+            "and posts showing the date, time and username. The site re-encodes every image in your browser "
+            "before sending: only the picture is kept and the hidden data inside the file, including where it "
+            "was taken, is dropped."),
+        warn_files=bi(
+            "<strong>Не качвайте снимки на тялото или на нараняванията на дете, нито интимни снимки.</strong> "
+            "Такива материали се предават лично на разследващия служител, не по електронна поща. "
+            "Ако разполагате с тях, запазете ги и го посочете в описанието.",
+            "<strong>Do not upload photographs of a child\u2019s body or injuries, or intimate images.</strong> "
+            "Such material is handed to the investigating officer in person, not sent by e-mail. If you have any, "
+            "keep it safe and say so in the description."),
+        l_pick=bi("Изберете снимки", "Choose images"),
+        l_drop=bi("или ги пуснете тук · до 5 файла", "or drop them here · up to 5 files"),
+        ic_img=ICON["image"],
+        l_imgdecl=bi("Декларирам, че прикачените изображения не съдържат интимни снимки на дете и не показват тялото или нараняванията на дете.",
+                     "I declare that the attached images contain no intimate images of a child and do not show a child\u2019s body or injuries."),
         lg_sender=bi("Данни за подателя", "Your details"),
         l_name=bi("Три имена", "Full name"),
         l_phone=bi("Телефон", "Phone"),

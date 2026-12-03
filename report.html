@@ -7,7 +7,7 @@
 <meta name="description" data-desc-bg="Формуляр в три стъпки за сигнал за насилие или агресия над дете. Сигналът тръгва към дежурната част на съответната областна дирекция на МВР или към дирекция „Киберпрестъпност“, плюс справочник с контактите на всички ОДМВР." data-desc-en="A three-step form for reporting violence or aggression against a child. The report goes to the duty unit of the relevant regional directorate or to the Cybercrime Directorate, plus a directory of all regional directorates." content="Формуляр в три стъпки за сигнал за насилие или агресия над дете. Сигналът тръгва към дежурната част на съответната областна дирекция на МВР или към дирекция „Киберпрестъпност“, плюс справочник с контактите на всички ОДМВР.">
 <meta name="theme-color" content="#0a1f38">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; img-src 'self' data: https://i.ytimg.com https://i9.ytimg.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://api.spasidete.bg">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; img-src 'self' data: blob: https://i.ytimg.com https://i9.ytimg.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://api.spasidete.bg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="СпасиДете.БГ">
 <meta property="og:title" content="Подай сигнал — СпасиДете.БГ">
@@ -277,6 +277,28 @@
               </div>
             </div>
             <button class="btn btn--ghost btn--sm" type="button" id="addlink"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> <span lang="bg">Добави още връзка</span><span lang="en">Add another link</span></button>
+          </fieldset>
+
+          <fieldset class="field fieldset">
+            <legend><span lang="bg">Снимки към сигнала</span><span lang="en">Images with the report</span></legend>
+            <p class="hint" style="margin:0 0 14px"><span lang="bg">До пет изображения, PNG, JPEG или WebP. Най-полезни са екранните снимки на съобщенията, профилите и публикациите, на които се виждат датата, часът и потребителското име. Сайтът прекодира всяка снимка в браузъра ви, преди да я изпрати: запазва се само картината, а скритите данни в файла, включително мястото на снимане, отпадат.</span><span lang="en">Up to five images, PNG, JPEG or WebP. The most useful are screenshots of the messages, profiles and posts showing the date, time and username. The site re-encodes every image in your browser before sending: only the picture is kept and the hidden data inside the file, including where it was taken, is dropped.</span></p>
+            <div class="callout callout--amber" style="margin:0 0 16px;padding:14px 16px"><span lang="bg"><strong>Не качвайте снимки на тялото или на нараняванията на дете, нито интимни снимки.</strong> Такива материали се предават лично на разследващия служител, не по електронна поща. Ако разполагате с тях, запазете ги и го посочете в описанието.</span><span lang="en"><strong>Do not upload photographs of a child’s body or injuries, or intimate images.</strong> Such material is handed to the investigating officer in person, not sent by e-mail. If you have any, keep it safe and say so in the description.</span></div>
+
+            <div class="drop" id="drop">
+              <input type="file" id="f-files" name="files" accept="image/png,image/jpeg,image/webp"
+                     multiple class="drop__input">
+              <label for="f-files" class="drop__label">
+                <span class="drop__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.4"/><circle cx="8.6" cy="10" r="1.6"/><path d="M3.4 16.6 8.5 12l3.6 3.2 3.4-3 4.9 4.4"/></svg></span>
+                <span class="drop__text"><strong><span lang="bg">Изберете снимки</span><span lang="en">Choose images</span></strong><span class="hint"><span lang="bg">или ги пуснете тук · до 5 файла</span><span lang="en">or drop them here · up to 5 files</span></span></span>
+              </label>
+            </div>
+            <ul class="shots" id="shots"></ul>
+            <p class="hint" id="shots-note"></p>
+
+            <div class="field field--check" id="imgdecl" hidden>
+              <input type="checkbox" id="f-imgdecl" name="imgdecl">
+              <label for="f-imgdecl"><span lang="bg">Декларирам, че прикачените изображения не съдържат интимни снимки на дете и не показват тялото или нараняванията на дете.</span><span lang="en">I declare that the attached images contain no intimate images of a child and do not show a child’s body or injuries.</span> <span class="req" aria-hidden="true">*</span></label>
+            </div>
           </fieldset>
 
           <fieldset class="field fieldset">
