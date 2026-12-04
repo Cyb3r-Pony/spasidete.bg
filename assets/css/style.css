@@ -191,7 +191,7 @@ html[data-lang="en"] [lang="bg"] { display: none !important; }
    Only real boxes get a white background. List rows (a news item, a helpline, a
    question, a figure) are built from a hairline and spacing, not their own
    background — a white rectangle around them looks like a broken block. */
-:is(.section--sky, .section--rose, .section--azure, .section--sand) :is(.card, .typecard, .sidepanel) {
+:is(.section--sky, .section--rose, .section--azure, .section--sand) :is(.card, .typecard) {
   background: var(--bg); border-color: transparent;
 }
 /* Само обикновената кутия става бяла — цветните варианти (навy, червена,
@@ -1021,16 +1021,6 @@ html[data-lang="en"] [lang="bg"] { display: none !important; }
 }
 .formnote strong { color: var(--ink); }
 
-.sidepanel {
-  background: var(--bg-alt); border-radius: var(--r); padding: 24px 26px;
-  position: sticky; top: calc(var(--headerh) + 18px);
-}
-.sidepanel dl { margin: 1rem 0 0; display: grid; gap: 0; }
-.sidepanel dt { font-size: .78rem; color: var(--ink-3); padding-top: 14px; }
-.sidepanel dd { margin: .15em 0 0; font-size: .95rem; padding-bottom: 14px; border-bottom: 1px solid var(--line-soft); overflow-wrap: anywhere; }
-.sidepanel dd:last-of-type { border-bottom: 0; padding-bottom: 0; }
-.sidepanel dd small { display: block; color: var(--ink-3); font-size: .78rem; line-height: 1.45; margin-top: 4px; }
-
 /* Дискретен вход към служебната система, във футъра под „Контакт“.
    A discreet way into the staff system, in the footer under "Contact". */
 .footer__staff { margin-top: 16px; }
@@ -1127,6 +1117,8 @@ html[data-lang="en"] [lang="bg"] { display: none !important; }
 }
 .drop__input:hover + .drop__label,
 .drop.is-over .drop__label { border-color: var(--blue); background: var(--sky); }
+.drop__input:disabled + .drop__label { opacity: .5; cursor: default; }
+.drop__input:disabled:hover + .drop__label { border-color: var(--line); background: none; }
 .drop__input:focus-visible + .drop__label { outline: 2px solid var(--blue); outline-offset: 2px; }
 .drop__ico { color: var(--blue); display: flex; flex: none; }
 .drop__text { display: grid; gap: 2px; }
@@ -1227,17 +1219,6 @@ html[data-lang="en"] [lang="bg"] { display: none !important; }
 .videobox__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
 .videoslot { max-width: 820px; }
-.videoslot__ph {
-  aspect-ratio: 16 / 9; border-radius: var(--r);
-  border: 1px dashed var(--line); background: var(--bg);
-  display: grid; place-content: center; justify-items: center; gap: 12px;
-  color: var(--ink-3); font-size: .95rem; text-align: center; padding: 20px;
-}
-.section--alt .videoslot__ph { background: var(--bg); }
-.videoslot__icon {
-  width: 52px; height: 52px; border-radius: 50%; background: var(--bg-alt);
-  display: grid; place-items: center; color: var(--ink-3); font-size: 1.1rem; padding-left: 4px;
-}
 
 /* ==========================================================
    31. Responsive — нови блокове / new blocks
@@ -1254,8 +1235,6 @@ html[data-lang="en"] [lang="bg"] { display: none !important; }
   .campaign { grid-template-columns: 1fr; gap: 26px; }
   .campaign:nth-child(even) .campaign__media { order: 0; }
   .campaign__media { position: static; }
-  #formgrid { grid-template-columns: 1fr !important; gap: 30px !important; }
-  .sidepanel { position: static; }
 }
 
 @media (max-width: 620px) {

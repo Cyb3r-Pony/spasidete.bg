@@ -28,15 +28,18 @@ contact.html        Контакти
 assets/css/style.css   Целият стил на сайта
 assets/js/main.js      Език, меню, табове, новини, ротация на снимки, формуляр
 worker/                Cloudflare Worker: приема сигнала и праща писмото
-assets/img/photos/     17 снимки, всяка в четири размера и два формата
-assets/video/          Място за видеото + spasidete.mp4 и указания (README.txt)
-content2.py            Данните за ОДМВР, материалите, кампаниите и съветите
+assets/img/photos/     21 снимки, всяка в четири размера и два формата
+assets/video/          Място за видеото (указания в README.txt)
+content2.py            Данните за ОДМВР, видовете случаи, кампаниите и съветите
 tools/make-images.py   Прави вариантите на снимките (пуска се при нова снимка)
 tools/make-emblems.py  Прави малките варианти на емблемите
-assets/img/cybercrime-gdbop.png  Емблема на дирекция „Киберпрестъпност“ (марка на сайта)
+assets/img/logo-spasidete.png    Марката на сайта: щит с фигура + надпис
+assets/img/logo-mark.png         Само щитът (футър и иконки)
+assets/img/cybercrime-gdbop.png  Емблема на дирекция „Киберпрестъпност“
 assets/img/gdbop-mvr.png         Емблема ГДБОП — МВР
-assets/img/favicon-32.png        Икона за раздела на браузъра
-assets/img/favicon-180.png       Икона за начален екран (iOS / Android)
+assets/img/mvr.png               Гербът на МВР
+favicon.ico, apple-touch-icon.png, assets/img/icon-32.png, icon-192.png,
+assets/img/mask-icon.svg         Иконите за браузъра и началния екран
 assets/img/conference.jpg        Снимка от международната конференция
 
 sitemap.xml, robots.txt, .nojekyll   Файлове за разгръщане

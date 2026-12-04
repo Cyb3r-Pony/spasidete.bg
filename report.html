@@ -120,7 +120,8 @@
         <li class="stepper__i" data-step="3"><span class="stepper__n">3</span><span lang="bg">Преглед</span><span lang="en">Review</span></li>
       </ol>
 
-      <form class="sigform" id="sigform" novalidate data-endpoint="https://api.spasidete.bg/report">
+      <form class="sigform" id="sigform" novalidate data-endpoint="https://api.spasidete.bg/report"
+              data-cyber-mail="gdbop@mvr.bg" data-cyber-bg="Дирекция „Киберпрестъпност“, ГДБОП" data-cyber-en="Cybercrime Directorate, GDBOP">
 
         <!-- Стъпка 1 / step 1 -->
         <section class="formstep" id="step-1" data-step="1">
@@ -208,34 +209,34 @@
             <label for="f-region"><span lang="bg">Област, в която се е случило</span><span lang="en">Region where it happened</span> <span class="req" aria-hidden="true">*</span></label>
             <select id="f-region" name="region" required>
               <option value="" data-ph-bg="— изберете област —" data-ph-en="— choose a region —">— изберете област —</option>
-            <option value="blagoevgrad" data-mail="blagoevgrad@mvr.bg" data-tel="073 867 676" data-bg="Благоевград" data-en="Blagoevgrad" data-addr="ул. „Владо Черноземски“ № 3, 2700 Благоевград" data-tlbg="централа" data-tlen="централа">Благоевград</option>
+            <option value="blagoevgrad" data-mail="blagoevgrad@mvr.bg" data-tel="073 867 676" data-bg="Благоевград" data-en="Blagoevgrad" data-addr="ул. „Владо Черноземски“ № 3, 2700 Благоевград" data-tlbg="централа" data-tlen="switchboard">Благоевград</option>
             <option value="burgas" data-mail="priemna@mvr.bg" data-tel="056 856 555" data-fallback="1" data-bg="Бургас" data-en="Burgas" data-addr="ул. „Христо Ботев“ № 46, Бургас" data-tlbg="гореща линия / ОДЧ" data-tlen="hotline / duty unit">Бургас</option>
             <option value="varna" data-mail="varna@mvr.bg" data-tel="052 615 166" data-bg="Варна" data-en="Varna" data-addr="ул. „Цар Калоян“ № 2, Варна" data-tlbg="дежурна част" data-tlen="duty unit">Варна</option>
-            <option value="veliko-tarnovo" data-mail="veliko-tarnovo@mvr.bg" data-tel="062 662 662" data-bg="Велико Търново" data-en="Veliko Tarnovo" data-addr="ул. „Бачо Киро“ № 7, Велико Търново" data-tlbg="централа" data-tlen="централа">Велико Търново</option>
-            <option value="vidin" data-mail="vidin@mvr.bg" data-tel="094 600 014" data-bg="Видин" data-en="Vidin" data-addr="ул. „Цар Симеон Велики“ № 87, 3700 Видин" data-tlbg="централа" data-tlen="централа">Видин</option>
+            <option value="veliko-tarnovo" data-mail="veliko-tarnovo@mvr.bg" data-tel="062 662 662" data-bg="Велико Търново" data-en="Veliko Tarnovo" data-addr="ул. „Бачо Киро“ № 7, Велико Търново" data-tlbg="централа" data-tlen="switchboard">Велико Търново</option>
+            <option value="vidin" data-mail="vidin@mvr.bg" data-tel="094 600 014" data-bg="Видин" data-en="Vidin" data-addr="ул. „Цар Симеон Велики“ № 87, 3700 Видин" data-tlbg="централа" data-tlen="switchboard">Видин</option>
             <option value="vratza" data-mail="odc.vratza@mvr.bg" data-tel="092 692 318" data-bg="Враца" data-en="Vratsa" data-addr="ул. „Поп Косто Буюклийски“ № 10, 3000 Враца" data-tlbg="оперативна дежурна част" data-tlen="duty unit">Враца</option>
             <option value="gabrovo" data-mail="gabrovo@mvr.bg" data-tel="066 800 860" data-bg="Габрово" data-en="Gabrovo" data-addr="ул. „Орловска“ № 50, 5300 Габрово" data-tlbg="централа, денонощно" data-tlen="switchboard, 24/7">Габрово</option>
-            <option value="dobrich" data-mail="dobrich@mvr.bg" data-tel="058 658 058" data-bg="Добрич" data-en="Dobrich" data-addr="ул. „Максим Горки“ № 12, 9300 Добрич" data-tlbg="централа" data-tlen="централа">Добрич</option>
-            <option value="kardjali" data-mail="kardjali@mvr.bg" data-tel="0361 6 96 99" data-bg="Кърджали" data-en="Kardzhali" data-addr="бул. „България“ № 39, 6600 Кърджали" data-tlbg="централа" data-tlen="централа">Кърджали</option>
+            <option value="dobrich" data-mail="dobrich@mvr.bg" data-tel="058 658 058" data-bg="Добрич" data-en="Dobrich" data-addr="ул. „Максим Горки“ № 12, 9300 Добрич" data-tlbg="централа" data-tlen="switchboard">Добрич</option>
+            <option value="kardjali" data-mail="kardjali@mvr.bg" data-tel="0361 6 96 99" data-bg="Кърджали" data-en="Kardzhali" data-addr="бул. „България“ № 39, 6600 Кърджали" data-tlbg="централа" data-tlen="switchboard">Кърджали</option>
             <option value="kustendil" data-mail="ODMVR_KN@mvr.bg" data-tel="078 557 323" data-bg="Кюстендил" data-en="Kyustendil" data-addr="ул. „Цар Освободител“ № 12, 2500 Кюстендил" data-tlbg="дежурна част" data-tlen="duty unit">Кюстендил</option>
-            <option value="lovech" data-mail="lovech@mvr.bg" data-tel="068 601 112" data-bg="Ловеч" data-en="Lovech" data-addr="ул. „Стефан Караджа“ № 2, 5500 Ловеч" data-tlbg="централа" data-tlen="централа">Ловеч</option>
+            <option value="lovech" data-mail="lovech@mvr.bg" data-tel="068 601 112" data-bg="Ловеч" data-en="Lovech" data-addr="ул. „Стефан Караджа“ № 2, 5500 Ловеч" data-tlbg="централа" data-tlen="switchboard">Ловеч</option>
             <option value="montana" data-mail="montana@mvr.bg" data-tel="096 396 396" data-bg="Монтана" data-en="Montana" data-addr="бул. „Александър Стамболийски“ № 2, 3400 Монтана" data-tlbg="денонощна линия" data-tlen="24/7 line">Монтана</option>
             <option value="pazardjik" data-mail="pazardzhik@mvr.bg" data-tel="034 434 400" data-bg="Пазарджик" data-en="Pazardzhik" data-addr="пл. „Съединение“ № 3, 4400 Пазарджик" data-tlbg="дежурен РУ Пазарджик" data-tlen="duty officer">Пазарджик</option>
             <option value="pernik" data-mail="pernik@mvr.bg" data-tel="076 676 376" data-bg="Перник" data-en="Pernik" data-addr="ул. „Самоков“ № 1, 2300 Перник" data-tlbg="оперативна дежурна част" data-tlen="duty unit">Перник</option>
             <option value="pleven" data-mail="pleven@mvr.bg" data-tel="064 864 323" data-bg="Плевен" data-en="Pleven" data-addr="ул. „Сан Стефано“ № 3, 5800 Плевен" data-tlbg="дежурен ОДМВР" data-tlen="duty officer">Плевен</option>
             <option value="plovdiv" data-mail="odmvr_plovdiv@mvr.bg" data-tel="" data-bg="Пловдив" data-en="Plovdiv" data-addr="ул. „Княз Богориди“ № 7, Пловдив" data-tlbg="" data-tlen="">Пловдив</option>
-            <option value="razgrad" data-mail="od_razgrad@mvr.bg" data-tel="084 684 200" data-bg="Разград" data-en="Razgrad" data-addr="ул. „Кирил и Методий“ № 8, 7200 Разград" data-tlbg="централа" data-tlen="централа">Разград</option>
+            <option value="razgrad" data-mail="od_razgrad@mvr.bg" data-tel="084 684 200" data-bg="Разград" data-en="Razgrad" data-addr="ул. „Кирил и Методий“ № 8, 7200 Разград" data-tlbg="централа" data-tlen="switchboard">Разград</option>
             <option value="ruse" data-mail="odmvrruse@mvr.bg" data-tel="" data-bg="Русе" data-en="Ruse" data-addr="бул. „Скобелев“ № 49, 7000 Русе" data-tlbg="" data-tlen="">Русе</option>
             <option value="silistra" data-mail="silistra@mvr.bg" data-tel="0868 86 286" data-bg="Силистра" data-en="Silistra" data-addr="бул. „Македония“ № 144, Силистра" data-tlbg="номератор" data-tlen="switchboard">Силистра</option>
-            <option value="sliven" data-mail="sliven@mvr.bg" data-tel="044 644 644" data-bg="Сливен" data-en="Sliven" data-addr="ул. „Ген. Скобелев“ № 5, 8800 Сливен" data-tlbg="централа" data-tlen="централа">Сливен</option>
+            <option value="sliven" data-mail="sliven@mvr.bg" data-tel="044 644 644" data-bg="Сливен" data-en="Sliven" data-addr="ул. „Ген. Скобелев“ № 5, 8800 Сливен" data-tlbg="централа" data-tlen="switchboard">Сливен</option>
             <option value="smolyan" data-mail="smolyan@mvr.bg" data-tel="0301 35 323" data-bg="Смолян" data-en="Smolyan" data-addr="бул. „България“ № 67, 4700 Смолян" data-tlbg="дежурен ОДМВР" data-tlen="duty officer">Смолян</option>
             <option value="sdvr" data-mail="sdvr@mvr.bg" data-tel="02 987 77 77" data-bg="София-град (СДВР)" data-en="Sofia city (SDVR)" data-addr="ул. „Антим I“ № 5, 1303 София" data-tlbg="дежурен център" data-tlen="duty centre">София-град (СДВР)</option>
             <option value="sofia" data-mail="odmvr-sofia@mvr.bg" data-tel="02 873 99 45" data-bg="София-област" data-en="Sofia region" data-addr="бул. „Гео Милев“ № 71, 1574 София" data-tlbg="ОДЧ" data-tlen="duty unit">София-област</option>
-            <option value="stara-zagora" data-mail="stara_zagora@mvr.bg" data-tel="042 602 805" data-bg="Стара Загора" data-en="Stara Zagora" data-addr="ул. „Граф Игнатиев“ № 16, Стара Загора" data-tlbg="централа" data-tlen="централа">Стара Загора</option>
+            <option value="stara-zagora" data-mail="stara_zagora@mvr.bg" data-tel="042 602 805" data-bg="Стара Загора" data-en="Stara Zagora" data-addr="ул. „Граф Игнатиев“ № 16, Стара Загора" data-tlbg="централа" data-tlen="switchboard">Стара Загора</option>
             <option value="targovishte" data-mail="targovishte@mvr.bg" data-tel="0601 63 797" data-bg="Търговище" data-en="Targovishte" data-addr="ул. „Спиридон Грамадов“ № 36, 7700 Търговище" data-tlbg="дежурна част" data-tlen="duty unit">Търговище</option>
-            <option value="haskovo" data-mail="haskovo@mvr.bg" data-tel="038 640 640" data-bg="Хасково" data-en="Haskovo" data-addr="бул. „България“ № 85, 6300 Хасково" data-tlbg="централа" data-tlen="централа">Хасково</option>
+            <option value="haskovo" data-mail="haskovo@mvr.bg" data-tel="038 640 640" data-bg="Хасково" data-en="Haskovo" data-addr="бул. „България“ № 85, 6300 Хасково" data-tlbg="централа" data-tlen="switchboard">Хасково</option>
             <option value="shumen" data-mail="shumen@mvr.bg" data-tel="054 800 588" data-bg="Шумен" data-en="Shumen" data-addr="ул. „Сан Стефано“ № 2, Шумен" data-tlbg="дежурен ОДМВР" data-tlen="duty officer">Шумен</option>
-            <option value="yambol" data-mail="yambol@mvr.bg" data-tel="046 680 680" data-bg="Ямбол" data-en="Yambol" data-addr="ул. „Преслав“ № 40, Ямбол" data-tlbg="централа" data-tlen="централа">Ямбол</option>
+            <option value="yambol" data-mail="yambol@mvr.bg" data-tel="046 680 680" data-bg="Ямбол" data-en="Yambol" data-addr="ул. „Преслав“ № 40, Ямбол" data-tlbg="централа" data-tlen="switchboard">Ямбол</option>
             <option value="internet" data-mail="gdbop@mvr.bg" data-tel="02 982 83 63" data-bg="В интернет" data-en="Online" data-nodir="1" data-dirbg="Дирекция „Киберпрестъпност“, ГДБОП" data-diren="Cybercrime Directorate, GDBOP" data-addr="бул. „Цариградско шосе“ № 133А, гр. София" data-tlbg="дежурен ГДБОП" data-tlen="GDBOP duty officer">В интернет</option>
             <option value="nesum-siguren" data-mail="priemna@mvr.bg" data-tel="" data-notebg="Когато мястото не е известно, писмото тръгва към приемната на МВР, която го насочва към компетентната структура." data-noteen="When the place is not known, the letter goes to the Ministry’s public reception, which forwards it to the competent unit." data-bg="Не съм сигурен" data-en="Not sure" data-nodir="1" data-dirbg="Приемна на МВР" data-diren="Ministry of Interior reception" data-addr="" data-tlbg="" data-tlen="">Не съм сигурен</option>
             </select>
@@ -359,7 +360,6 @@
           <button class="btn btn--danger btn--lg" type="submit" id="sendbtn" hidden><span lang="bg">Изпрати сигнала</span><span lang="en">Send the report</span></button>
         </div>
         <p class="hint" id="formstatus" role="status" aria-live="polite"></p>
-        <p class="hint" id="altsend" hidden><span lang="bg">Ако изпращането не успее, сигналът може да бъде изпратен и като писмо от вашата пощенска програма.</span><span lang="en">If sending fails, the report can also go as a letter from your own e-mail program.</span></p>
       </form>
 
       <!-- Потвърждение / the confirmation -->
@@ -402,7 +402,7 @@
         <thead><tr><th scope="col"><span lang="bg">Област</span><span lang="en">Region</span></th><th scope="col"><span lang="bg">Телефон</span><span lang="en">Phone</span></th><th scope="col"><span lang="bg">Електронна поща</span><span lang="en">E-mail</span></th><th scope="col"><span lang="bg">Адрес</span><span lang="en">Address</span></th></tr></thead>
         <tbody><tr>
   <th scope="row"><span lang="bg">Благоевград</span><span lang="en">Blagoevgrad</span></th>
-  <td data-l="Телефон"><a href="tel:073867676">073 867 676</a><small><span lang="bg">централа</span><span lang="en">централа</span></small></td>
+  <td data-l="Телефон"><a href="tel:073867676">073 867 676</a><small><span lang="bg">централа</span><span lang="en">switchboard</span></small></td>
   <td data-l="Електронна поща"><a href="mailto:blagoevgrad@mvr.bg">blagoevgrad@mvr.bg</a></td>
   <td class="t-addr" data-l="Адрес">ул. „Владо Черноземски“ № 3, 2700 Благоевград</td>
 </tr><tr>
@@ -417,12 +417,12 @@
   <td class="t-addr" data-l="Адрес">ул. „Цар Калоян“ № 2, Варна</td>
 </tr><tr>
   <th scope="row"><span lang="bg">Велико Търново</span><span lang="en">Veliko Tarnovo</span></th>
-  <td data-l="Телефон"><a href="tel:062662662">062 662 662</a><small><span lang="bg">централа</span><span lang="en">централа</span></small></td>
+  <td data-l="Телефон"><a href="tel:062662662">062 662 662</a><small><span lang="bg">централа</span><span lang="en">switchboard</span></small></td>
   <td data-l="Електронна поща"><a href="mailto:veliko-tarnovo@mvr.bg">veliko-tarnovo@mvr.bg</a></td>
   <td class="t-addr" data-l="Адрес">ул. „Бачо Киро“ № 7, Велико Търново</td>
 </tr><tr>
   <th scope="row"><span lang="bg">Видин</span><span lang="en">Vidin</span></th>
-  <td data-l="Телефон"><a href="tel:094600014">094 600 014</a><small><span lang="bg">централа</span><span lang="en">централа</span></small></td>
+  <td data-l="Телефон"><a href="tel:094600014">094 600 014</a><small><span lang="bg">централа</span><span lang="en">switchboard</span></small></td>
   <td data-l="Електронна поща"><a href="mailto:vidin@mvr.bg">vidin@mvr.bg</a></td>
   <td class="t-addr" data-l="Адрес">ул. „Цар Симеон Велики“ № 87, 3700 Видин</td>
 </tr><tr>
@@ -437,12 +437,12 @@
   <td class="t-addr" data-l="Адрес">ул. „Орловска“ № 50, 5300 Габрово</td>
 </tr><tr>
   <th scope="row"><span lang="bg">Добрич</span><span lang="en">Dobrich</span></th>
-  <td data-l="Телефон"><a href="tel:058658058">058 658 058</a><small><span lang="bg">централа</span><span lang="en">централа</span></small></td>
+  <td data-l="Телефон"><a href="tel:058658058">058 658 058</a><small><span lang="bg">централа</span><span lang="en">switchboard</span></small></td>
   <td data-l="Електронна поща"><a href="mailto:dobrich@mvr.bg">dobrich@mvr.bg</a></td>
   <td class="t-addr" data-l="Адрес">ул. „Максим Горки“ № 12, 9300 Добрич</td>
 </tr><tr>
   <th scope="row"><span lang="bg">Кърджали</span><span lang="en">Kardzhali</span></th>
-  <td data-l="Телефон"><a href="tel:036169699">0361 6 96 99</a><small><span lang="bg">централа</span><span lang="en">централа</span></small></td>
+  <td data-l="Телефон"><a href="tel:036169699">0361 6 96 99</a><small><span lang="bg">централа</span><span lang="en">switchboard</span></small></td>
   <td data-l="Електронна поща"><a href="mailto:kardjali@mvr.bg">kardjali@mvr.bg</a></td>
   <td class="t-addr" data-l="Адрес">бул. „България“ № 39, 6600 Кърджали</td>
 </tr><tr>
@@ -452,7 +452,7 @@
   <td class="t-addr" data-l="Адрес">ул. „Цар Освободител“ № 12, 2500 Кюстендил</td>
 </tr><tr>
   <th scope="row"><span lang="bg">Ловеч</span><span lang="en">Lovech</span></th>
-  <td data-l="Телефон"><a href="tel:068601112">068 601 112</a><small><span lang="bg">централа</span><span lang="en">централа</span></small></td>
+  <td data-l="Телефон"><a href="tel:068601112">068 601 112</a><small><span lang="bg">централа</span><span lang="en">switchboard</span></small></td>
   <td data-l="Електронна поща"><a href="mailto:lovech@mvr.bg">lovech@mvr.bg</a></td>
   <td class="t-addr" data-l="Адрес">ул. „Стефан Караджа“ № 2, 5500 Ловеч</td>
 </tr><tr>
@@ -482,7 +482,7 @@
   <td class="t-addr" data-l="Адрес">ул. „Княз Богориди“ № 7, Пловдив</td>
 </tr><tr>
   <th scope="row"><span lang="bg">Разград</span><span lang="en">Razgrad</span></th>
-  <td data-l="Телефон"><a href="tel:084684200">084 684 200</a><small><span lang="bg">централа</span><span lang="en">централа</span></small></td>
+  <td data-l="Телефон"><a href="tel:084684200">084 684 200</a><small><span lang="bg">централа</span><span lang="en">switchboard</span></small></td>
   <td data-l="Електронна поща"><a href="mailto:od_razgrad@mvr.bg">od_razgrad@mvr.bg</a></td>
   <td class="t-addr" data-l="Адрес">ул. „Кирил и Методий“ № 8, 7200 Разград</td>
 </tr><tr>
@@ -497,7 +497,7 @@
   <td class="t-addr" data-l="Адрес">бул. „Македония“ № 144, Силистра</td>
 </tr><tr>
   <th scope="row"><span lang="bg">Сливен</span><span lang="en">Sliven</span></th>
-  <td data-l="Телефон"><a href="tel:044644644">044 644 644</a><small><span lang="bg">централа</span><span lang="en">централа</span></small></td>
+  <td data-l="Телефон"><a href="tel:044644644">044 644 644</a><small><span lang="bg">централа</span><span lang="en">switchboard</span></small></td>
   <td data-l="Електронна поща"><a href="mailto:sliven@mvr.bg">sliven@mvr.bg</a></td>
   <td class="t-addr" data-l="Адрес">ул. „Ген. Скобелев“ № 5, 8800 Сливен</td>
 </tr><tr>
@@ -517,7 +517,7 @@
   <td class="t-addr" data-l="Адрес">бул. „Гео Милев“ № 71, 1574 София</td>
 </tr><tr>
   <th scope="row"><span lang="bg">Стара Загора</span><span lang="en">Stara Zagora</span></th>
-  <td data-l="Телефон"><a href="tel:042602805">042 602 805</a><small><span lang="bg">централа</span><span lang="en">централа</span></small></td>
+  <td data-l="Телефон"><a href="tel:042602805">042 602 805</a><small><span lang="bg">централа</span><span lang="en">switchboard</span></small></td>
   <td data-l="Електронна поща"><a href="mailto:stara_zagora@mvr.bg">stara_zagora@mvr.bg</a></td>
   <td class="t-addr" data-l="Адрес">ул. „Граф Игнатиев“ № 16, Стара Загора</td>
 </tr><tr>
@@ -527,7 +527,7 @@
   <td class="t-addr" data-l="Адрес">ул. „Спиридон Грамадов“ № 36, 7700 Търговище</td>
 </tr><tr>
   <th scope="row"><span lang="bg">Хасково</span><span lang="en">Haskovo</span></th>
-  <td data-l="Телефон"><a href="tel:038640640">038 640 640</a><small><span lang="bg">централа</span><span lang="en">централа</span></small></td>
+  <td data-l="Телефон"><a href="tel:038640640">038 640 640</a><small><span lang="bg">централа</span><span lang="en">switchboard</span></small></td>
   <td data-l="Електронна поща"><a href="mailto:haskovo@mvr.bg">haskovo@mvr.bg</a></td>
   <td class="t-addr" data-l="Адрес">бул. „България“ № 85, 6300 Хасково</td>
 </tr><tr>
@@ -537,7 +537,7 @@
   <td class="t-addr" data-l="Адрес">ул. „Сан Стефано“ № 2, Шумен</td>
 </tr><tr>
   <th scope="row"><span lang="bg">Ямбол</span><span lang="en">Yambol</span></th>
-  <td data-l="Телефон"><a href="tel:046680680">046 680 680</a><small><span lang="bg">централа</span><span lang="en">централа</span></small></td>
+  <td data-l="Телефон"><a href="tel:046680680">046 680 680</a><small><span lang="bg">централа</span><span lang="en">switchboard</span></small></td>
   <td data-l="Електронна поща"><a href="mailto:yambol@mvr.bg">yambol@mvr.bg</a></td>
   <td class="t-addr" data-l="Адрес">ул. „Преслав“ № 40, Ямбол</td>
 </tr></tbody>
@@ -595,7 +595,7 @@
 
     <div class="footer__legal">
       <span>&copy; <span data-year>2026</span> <span lang="bg">Министерство на вътрешните работи</span><span lang="en">Ministry of Interior of the Republic of Bulgaria</span></span>
-      <span><span lang="bg">Последна актуализация: октомври 2026 г.</span><span lang="en">Last updated: October 2026</span></span>
+      <span><span lang="bg">Последна актуализация: декември 2026 г.</span><span lang="en">Last updated: December 2026</span></span>
     </div>
   </div>
 </footer>

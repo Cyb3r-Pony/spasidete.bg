@@ -9,8 +9,6 @@
   var STORAGE_KEY = 'sd-lang';
   var LANGS = ['bg', 'en'];
 
-  // Получателят при случай в интернет / the recipient for an online case.
-  var CYBER_MAIL = 'gdbop@mvr.bg';
 
   /* ---------- 1. Език / Language ------------------------------------ */
 
@@ -380,6 +378,7 @@
     if (!form) { return; }
 
     var endpoint = form.getAttribute('data-endpoint') || '';
+    var cyberMail = form.getAttribute('data-cyber-mail') || '';
     var sel = document.getElementById('f-region');
     var status = document.getElementById('formstatus');
     var stepper = document.getElementById('stepper');
@@ -413,8 +412,8 @@
       var c = caseInput();
       var o = regionOpt();
       var cyber = {
-        mail: CYBER_MAIL,
-        dir: t('Дирекция „Киберпрестъпност“, ГДБОП', 'Cybercrime Directorate, GDBOP')
+        mail: cyberMail,
+        dir: form.getAttribute('data-cyber-' + lang()) || form.getAttribute('data-cyber-bg') || ''
       };
       // Случаите в интернет отиват при „Киберпрестъпност“ независимо от областта.
       // Online cases go to the Cybercrime Directorate whatever the region is.
@@ -455,6 +454,8 @@
       if (e.target.closest('.langswitch')) {
         window.setTimeout(function () {
           syncOptions();
+          renderShots();
+          refreshLinkRows();
           if (cur === 3) { fillReview(); }
         }, 0);
       }
@@ -839,6 +840,7 @@
         caseLabel: c ? (c.getAttribute('data-' + lang()) || c.getAttribute('data-bg')) : '',
         relationId: rel.value,
         relationLabel: relOpt ? (relOpt.getAttribute('data-' + lang()) || relOpt.getAttribute('data-bg') || relOpt.textContent) : '',
+        regionId: o ? o.value : '',
         region: o ? (o.getAttribute('data-bg') || '') : '',
         regionLabel: o ? (o.getAttribute('data-' + lang()) || o.getAttribute('data-bg')) : '',
         place: val('f-place'),
@@ -1021,11 +1023,14 @@
       say(t('Изпращане…', 'Sending…'), true);
 
       var payload = values();
+      // Получателят се определя в Worker-а по вида на случая и областта;
+      // тук го пращаме само за сведение в дневника.
+      // The recipient is decided in the Worker from the case and the region;
+      // it goes along only for the record.
       payload.recipient = rec.mail;
-      payload.recipientName = rec.dir;
       payload.token = turnstileToken();
-      payload.imgdecl = shots.length > 0;
-      payload.images = shots.map(function (s) { return s.name; });
+      var dcl = document.getElementById('f-imgdecl');
+      payload.imgdecl = !!(dcl && dcl.checked);
 
       // Снимките вървят като multipart; без тях пращаме същия JSON под
       // името „report“, за да е един и същ пътят от страната на Worker-а.

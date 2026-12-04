@@ -21,8 +21,8 @@
      FORCE_TO            по желание: всички писма отиват на този адрес (за проба)
    ============================================================ */
 
-import { ALLOWED_TO } from './recipients.js';
-import { collectImages, toBase64, FILE_LIMITS } from './images.js';
+import { ALLOWED_TO, REGION_MAIL, REGION_NAME } from './recipients.js';
+import { collectImages, toBase64 } from './images.js';
 
 const MAX = {
   what: 5000,
@@ -66,6 +66,7 @@ const RELATION_LABELS = {
 // The case types that go to the Cybercrime Directorate as a rule.
 const CYBER_CASES = new Set(['online', 'sextortion']);
 const CYBER_MAIL = 'gdbop@mvr.bg';
+const CYBER_NAME = 'Дирекция „Киберпрестъпност“, ГДБОП';
 
 /* ---------- помощни / helpers ---------- */
 
@@ -424,13 +425,22 @@ export default {
     if (d.age && !/^\d{1,3}$/.test(d.age)) return json({ ok: false, error: 'age' }, 400, c.headers);
     if (!CASE_LABELS[d.caseId]) return json({ ok: false, error: 'case' }, 400, c.headers);
 
-    // Получателят се определя тук, не в браузъра.
-    // The recipient is decided here, not in the browser.
-    let to = CYBER_CASES.has(d.caseId) ? CYBER_MAIL : oneLine(body.recipient, 160).toLowerCase();
-    if (!ALLOWED_TO.has(to)) return json({ ok: false, error: 'recipient' }, 400, c.headers);
+    // Получателят се определя тук, по таблицата на областите, а не по това,
+    // което браузърът е пратил: иначе сигнал би могъл да бъде насочен към
+    // друга дирекция или към чужда поща.
+    // The recipient is decided here, from the region table, not from what the
+    // browser sent: otherwise a report could be aimed at another directorate
+    // or at someone else's mailbox.
+    const regionId = oneLine(body.regionId, 40).toLowerCase();
+    let to = CYBER_CASES.has(d.caseId) ? CYBER_MAIL : REGION_MAIL[regionId];
+    if (!to || !ALLOWED_TO.has(to)) return json({ ok: false, error: 'recipient' }, 400, c.headers);
     if (env.FORCE_TO) to = env.FORCE_TO;
 
-    const recipientName = oneLine(body.recipientName, 120) || to;
+    // Името на получателя също идва от таблицата: от браузъра стига само
+    // кой е случаят и коя е областта.
+    // The recipient's name comes from the table too: all the browser supplies
+    // is which case and which region.
+    const recipientName = (CYBER_CASES.has(d.caseId) ? CYBER_NAME : REGION_NAME[regionId]) || to;
     const ref = reference();
     d.sentAt = new Date().toLocaleString('bg-BG', { timeZone: 'Europe/Sofia' });
     d.date = bgDate(d.date);
