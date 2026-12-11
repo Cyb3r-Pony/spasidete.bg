@@ -187,20 +187,23 @@ function senderFields(d) {
 
 function textBody(d, ref, recipientName) {
   const L = [];
-  L.push('СИГНАЛ ЗА НАСИЛИЕ ИЛИ АГРЕСИЯ, СВЪРЗАНИ С ДЕТЕ');
+  L.push('Нов сигнал от формата на spasidete.bg');
   L.push('');
-  L.push(`Номер на сигнала: ${ref}`);
+  L.push((CASE_LABELS[d.caseId] || 'Сигнал за дете').toUpperCase());
+  L.push('');
+  L.push(`Референтен номер: ${ref}`);
+  L.push(`Получен: ${d.sentAt} (София)${d.country ? ` · държава на подателя: ${d.country}` : ''}`);
   L.push(`Получател: ${recipientName}`);
-  L.push(`Подаден на: ${d.sentAt}`);
+  L.push('Номерът е автоматичен, от системата; не е входящ номер от деловодството.');
   L.push('');
-  L.push('--- ОБСТОЯТЕЛСТВА ---');
+  L.push('--- ВИД И ОБСТОЯТЕЛСТВА ---');
   for (const [k, v] of buildFields(d)) L.push(`${k}: ${v}`);
   L.push('');
-  L.push('--- ОПИСАНИЕ ---');
+  L.push('--- ОПИСАНИЕ НА СЛУЧАЯ ---');
   L.push(d.what);
   if (d.links.length) {
     L.push('');
-    L.push('--- ВРЪЗКИ ---');
+    L.push('--- ВРЪЗКИ, ПОСОЧЕНИ ОТ ПОДАТЕЛЯ ---');
     d.links.forEach((u, i) => L.push(`${i + 1}. ${u}`));
   }
   const im = d.images || { files: [], rejected: [] };
@@ -221,97 +224,122 @@ function textBody(d, ref, recipientName) {
   L.push('--- ПОДАТЕЛ ---');
   for (const [k, v] of senderFields(d)) L.push(`${k}: ${v}`);
   L.push('');
-  L.push('Подателят е потвърдил, че данните са верни и че е запознат с');
-  L.push('отговорността по чл. 286 и чл. 326 от Наказателния кодекс.');
+  L.push('--- ПОТВЪРЖДЕНИЯ НА ПОДАТЕЛЯ ---');
+  L.push('Данните са верни: потвърдено (преди изпращане)');
+  L.push('Запознат с отговорността по чл. 286 и чл. 326 от НК: потвърдено (преди изпращане)');
+  if (im.files.length) {
+    L.push('Снимките не съдържат интимни изображения на дете и не показват тялото');
+    L.push('или нараняванията му: потвърдено (преди изпращане)');
+  }
   L.push('');
-  L.push('Сигналът е подаден през формуляра на spasidete.bg.');
-  L.push('Отговор до подателя: отговорете на това писмо (Reply).');
+  L.push('Сигналът е подаден през формуляра на spasidete.bg, портала на МВР за');
+  L.push('агресията в детския свят. За отговор до подателя отговорете на това');
+  L.push('писмо: адресът му е в полето Reply-To. Сайтът не съхранява сигнала;');
+  L.push('това писмо е единственият му запис.');
   return L.join('\n');
 }
 
 function htmlBody(d, ref, recipientName) {
+  // Оформлението следва писмата от report.gdbop.bg: заглавие с вида на
+  // случая, референтен номер, после раздели със сини заглавия и таблици с
+  // рамка. Всичко е с вградени стилове и без външно съдържание, за да се
+  // показва еднакво и в Outlook.
+  // The layout follows the letters from report.gdbop.bg: a heading with the
+  // type of case, a reference number, then sections with blue headings and
+  // bordered tables. Everything is inline-styled with no external content, so
+  // it renders the same in Outlook.
+  const SANS = '-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif';
+  const MONO = 'ui-monospace,SFMono-Regular,Consolas,Menlo,monospace';
+  const BLUE = '#1257c4';
+  const LINE = '#d7dce5';
+
   const row = (k, v) => `
       <tr>
-        <th style="text-align:left;vertical-align:top;padding:9px 18px 9px 0;font:600 13px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#6e6e73;white-space:nowrap">${esc(k)}</th>
-        <td style="padding:9px 0;font:400 15px/1.6 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1d1d1f;border-bottom:1px solid #ececf0">${v}</td>
+        <th style="width:38%;text-align:left;vertical-align:top;padding:11px 14px;border:1px solid ${LINE};background:#f7f9fc;font:600 14px/1.5 ${SANS};color:#1d1d1f">${esc(k)}</th>
+        <td style="padding:11px 14px;border:1px solid ${LINE};font:400 15px/1.55 ${SANS};color:#1d1d1f">${v}</td>
       </tr>`;
 
+  const table = (rows) =>
+    `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:0">${rows}</table>`;
+
   const section = (title, inner) => `
-    <h2 style="margin:30px 0 8px;font:600 13px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#6e6e73">${esc(title)}</h2>
+    <h2 style="margin:28px 0 10px;font:700 13px/1.4 ${SANS};letter-spacing:.06em;text-transform:uppercase;color:${BLUE}">${esc(title)}</h2>
     ${inner}`;
 
-  const table = (rows) =>
-    `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse">${rows}</table>`;
-
   const facts = table(buildFields(d).map(([k, v]) => row(k, esc(v))).join(''));
+
   const sender = table(
     senderFields(d)
       .map(([k, v]) => {
-        if (k === 'Електронна поща') return row(k, `<a href="mailto:${esc(v)}" style="color:#0066cc">${esc(v)}</a>`);
-        if (k === 'Телефон') return row(k, `<a href="tel:${esc(v.replace(/\s/g, ''))}" style="color:#0066cc">${esc(v)}</a>`);
-        return row(k, esc(v));
+        if (k === 'Електронна поща') return row(k, `<a href="mailto:${esc(v)}" style="color:${BLUE}">${esc(v)}</a>`);
+        if (k === 'Телефон') return row(k, `<a href="tel:${esc(v.replace(/\s/g, ''))}" style="color:${BLUE}">${esc(v)}</a>`);
+        return row(k, `<strong>${esc(v)}</strong>`);
       })
       .join('')
   );
 
   const links = d.links.length
-    ? section(
-        'Връзки',
-        `<ol style="margin:0;padding-left:20px;font:400 15px/1.7 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1d1d1f">${d.links
-          .map((u) => `<li style="word-break:break-all"><a href="${esc(u)}" style="color:#0066cc">${esc(u)}</a></li>`)
-          .join('')}</ol>`
-      )
+    ? section('Връзки, посочени от подателя',
+        table(d.links.map((u, i) => row(`Връзка ${i + 1}`,
+          `<a href="${esc(u)}" style="color:${BLUE};word-break:break-all">${esc(u)}</a>`)).join('')))
     : '';
 
   const im = d.images || { files: [], rejected: [] };
   const shots = im.files.length
-    ? section(
-        `Прикачени снимки (${im.files.length})`,
-        `<ol style="margin:0;padding-left:20px;font:400 15px/1.8 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1d1d1f">${im.files
-          .map((f) => `<li>${esc(f.filename)} <span style="color:#6e6e73">· ${Math.max(1, Math.round(f.size / 1024))} KB${f.width ? ` · ${f.width}×${f.height}` : ''}</span></li>`)
-          .join('')}</ol>
-         <p style="margin:10px 0 0;font:400 13px/1.6 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#6e6e73">Снимките са прикачени към това писмо. Прекодирани са в браузъра на подателя: запазена е само картината, без скритите данни от файла. Подателят е декларирал, че не съдържат интимни снимки на дете.</p>`
-      )
+    ? section(`Прикачени снимки (${im.files.length})`,
+        table(im.files.map((f, i) => row(`Снимка ${i + 1}`,
+          `${esc(f.filename)}<span style="color:#6e6e73"> · ${Math.max(1, Math.round(f.size / 1024))} KB${f.width ? ` · ${f.width}×${f.height}` : ''}</span>`)).join('')) +
+        `<p style="margin:10px 0 0;font:400 13px/1.6 ${SANS};color:#6e6e73">Снимките са прикачени към това писмо. Прекодирани са в браузъра на подателя: запазена е само картината, без скритите данни от файла.</p>`)
     : '';
+
   const bad = im.rejected.length
-    ? section(
-        'Неприети файлове',
-        `<ul style="margin:0;padding-left:20px;font:400 14px/1.7 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#a01f17">${im.rejected
-          .map((r) => `<li>${esc(r.name)}: ${esc(r.why)}</li>`)
-          .join('')}</ul>`
-      )
+    ? section('Неприети файлове',
+        table(im.rejected.map((r) => row(esc(r.name),
+          `<span style="color:#a01f17">${esc(r.why)}</span>`)).join('')))
     : '';
+
+  // Потвържденията на подателя, както ги е дал във формуляра.
+  // The reporter's confirmations, exactly as given in the form.
+  const confirms = [
+    ['Данните са верни', 'потвърдено (преди изпращане)'],
+    ['Запознат с отговорността по чл. 286 и чл. 326 от НК', 'потвърдено (преди изпращане)'],
+  ];
+  if (im.files.length) {
+    confirms.push(['Снимките не съдържат интимни изображения на дете и не показват тялото или нараняванията му',
+                   'потвърдено (преди изпращане)']);
+  }
+
+  const caseTitle = CASE_LABELS[d.caseId] || 'Сигнал за дете';
+  const origin = d.country ? ` · държава на подателя: ${esc(d.country)}` : '';
 
   return `<!doctype html>
 <html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Сигнал ${esc(ref)}</title></head>
-<body style="margin:0;padding:24px 12px;background:#f5f5f7">
-  <table role="presentation" cellpadding="0" cellspacing="0" style="max-width:660px;margin:0 auto;width:100%;border-collapse:collapse">
-    <tr><td style="background:#0a1f38;padding:22px 28px;border-radius:12px 12px 0 0">
-      <div style="font:600 12px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#9fb6d1">СпасиДете.БГ · Министерство на вътрешните работи</div>
-      <div style="font:700 21px/1.35 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#fff;margin-top:6px">Сигнал за насилие или агресия, свързани с дете</div>
-    </td></tr>
-    <tr><td style="background:#ffffff;padding:26px 28px 32px;border:1px solid #e3e3e8;border-top:0;border-radius:0 0 12px 12px">
+<body style="margin:0;padding:26px 12px;background:#eef1f6">
+  <table role="presentation" cellpadding="0" cellspacing="0" style="max-width:720px;margin:0 auto;width:100%;border-collapse:collapse">
+    <tr><td style="background:#ffffff;padding:34px 36px 40px;border:1px solid #dfe3ea;border-radius:10px">
 
-      <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;background:#eef3fb;border-radius:8px">
-        <tr><td style="padding:14px 16px;font:400 14px/1.6 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1d1d1f">
-          <strong style="font-size:16px">${esc(ref)}</strong><br>
-          Получател: ${esc(recipientName)}<br>
-          Подаден на: ${esc(d.sentAt)}
-        </td></tr>
-      </table>
+      <div style="font:400 14px/1.5 ${SANS};color:#6e6e73">Нов сигнал от формата на <span style="color:${BLUE}">spasidete.bg</span></div>
+      <h1 style="margin:10px 0 12px;font:700 30px/1.25 ${SANS};color:#10141a">${esc(caseTitle)}</h1>
+      <div style="font:400 15px/1.6 ${SANS};color:#1d1d1f">Референтен номер: <strong style="font-family:${MONO};font-size:15px;letter-spacing:.02em">${esc(ref)}</strong></div>
+      <div style="margin-top:6px;font:400 14px/1.6 ${SANS};color:#6e6e73">Получен: ${esc(d.sentAt)} (София)${origin}</div>
+      <div style="font:400 14px/1.6 ${SANS};color:#6e6e73">Получател: ${esc(recipientName)}</div>
+      <div style="margin-top:4px;font:400 14px/1.6 ${SANS};color:#6e6e73">Номерът е автоматичен, от системата; не е входящ номер от деловодството.</div>
 
-      ${section('Обстоятелства', facts)}
-      ${section('Описание на случая', `<div style="font:400 15px/1.7 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1d1d1f;white-space:pre-wrap;background:#fafafa;border:1px solid #ececf0;border-radius:8px;padding:16px 18px">${esc(d.what)}</div>`)}
+      ${section('Вид и обстоятелства', facts)}
+
+      ${section('Описание на случая',
+        `<div style="font:400 15px/1.7 ${SANS};color:#1d1d1f;white-space:pre-wrap;border:1px solid ${LINE};border-radius:6px;padding:16px 18px;background:#fbfcfe">${esc(d.what)}</div>`)}
       ${links}
       ${shots}
       ${bad}
       ${section('Подател', sender)}
+      ${section('Потвърждения на подателя', table(confirms.map(([k, v]) => row(k, esc(v))).join('')))}
 
-      <p style="margin:26px 0 0;font:400 13px/1.6 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#6e6e73;border-top:1px solid #ececf0;padding-top:16px">
-        Подателят е потвърдил, че данните са верни и че е запознат с отговорността по чл.&nbsp;286 и чл.&nbsp;326 от Наказателния кодекс.
-        Сигналът е подаден през формуляра на <a href="https://spasidete.bg/" style="color:#0066cc">spasidete.bg</a>.
-        За отговор до подателя отговорете на това писмо.
+      <p style="margin:30px 0 0;padding-top:18px;border-top:1px solid #e8ebf0;font:400 13px/1.65 ${SANS};color:#6e6e73">
+        Сигналът е подаден през формуляра на <a href="https://spasidete.bg/" style="color:${BLUE}">spasidete.bg</a>, портала на МВР за агресията в детския свят.
+        За отговор до подателя отговорете на това писмо: адресът му е в полето „Reply-To“.
+        Сайтът не съхранява сигнала; това писмо е единственият му запис.
       </p>
     </td></tr>
   </table>
@@ -327,7 +355,7 @@ function receiptHtml(d, ref, recipientName) {
       <div style="font:600 12px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#6e6e73">СпасиДете.БГ</div>
       <h1 style="font:700 20px/1.35 -apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:8px 0 14px">Сигналът ви е получен</h1>
       <p style="margin:0 0 14px">Сигналът ви е препратен към <strong>${esc(recipientName)}</strong>.</p>
-      <p style="margin:0 0 14px">Номер на сигнала: <strong>${esc(ref)}</strong>. Запазете го за справка.</p>
+      <p style="margin:0 0 14px">Референтен номер: <strong>${esc(ref)}</strong>. Запазете го за справка.</p>
       <p style="margin:0 0 14px">Това писмо е потвърждение за подаването, не е отговор по случая. Служител може да се свърже с вас за уточнения на посочените от вас телефон и електронна поща.</p>
       <p style="margin:0 0 14px;padding:14px 16px;background:#fdecea;border-radius:8px;color:#a01f17"><strong>Ако дете е в непосредствена опасност, обадете се на 112.</strong> Националната телефонна линия за деца е 116&nbsp;111, безплатна и денонощна.</p>
       <p style="margin:18px 0 0;font-size:13px;color:#6e6e73">По-долу е копие от подадения от вас сигнал.</p>
@@ -452,6 +480,13 @@ export default {
     const ref = reference();
     d.sentAt = new Date().toLocaleString('bg-BG', { timeZone: 'Europe/Sofia' });
     d.date = bgDate(d.date);
+
+    // Държавата, от която е подаден сигналът, идва от Cloudflare (CF-IPCountry).
+    // Полезна е за преценка, но не е доказателство: VPN я променя.
+    // The country the report was sent from comes from Cloudflare (CF-IPCountry).
+    // It helps the assessment but proves nothing: a VPN changes it.
+    const cc = oneLine(request.headers.get('CF-IPCountry'), 2).toUpperCase();
+    d.country = /^[A-Z]{2}$/.test(cc) ? cc : '';
 
     let images = { files: [], rejected: [] };
     if (form) {
