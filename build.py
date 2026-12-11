@@ -294,6 +294,18 @@ HEAD = """<!DOCTYPE html>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="mask-icon" href="assets/img/mask-icon.svg" color="#1d4e89">
 <link rel="stylesheet" href="assets/css/style.css">
+<noscript>
+  <style>
+    /* Без JavaScript скритите части няма кой да ги отвори, затова стоят
+       отворени, а бутоните, които само скриптът задвижва, се махат.
+       Without JavaScript nothing can open the hidden parts, so they stay open
+       and the buttons that only the script drives are taken away. */
+    .formstep[hidden], .newscard__body[hidden], .tabs__panel[hidden] {{ display: block !important; }}
+    .tabs__panel + .tabs__panel {{ border-top: 1px solid var(--line); margin-top: 2.2rem; padding-top: 2.2rem; }}
+    #stepper, .formnav, .tabs__list, [data-expand],
+    .videofacade__btn, .videofacade__hint {{ display: none !important; }}
+  </style>
+</noscript>
 {preload}{head_extra}
 <script>
   /* Задава езика преди рисуване, за да няма премигване.
@@ -2531,6 +2543,10 @@ def build_report():
         <li class="stepper__i" data-step="3"><span class="stepper__n">3</span>{s3}</li>
       </ol>
 
+      <noscript>
+        <div class="callout callout--amber" style="margin:0 0 26px">{nojs}</div>
+      </noscript>
+
       <form class="sigform" id="sigform" novalidate data-endpoint="{endpoint}"
               data-cyber-mail="{cyber_mail}" data-cyber-bg="{cyber_bg}" data-cyber-en="{cyber_en}">
 
@@ -2740,6 +2756,17 @@ def build_report():
              "Do not wait and do not fill in a form. Call."),
         b112=bi("Звънни на 112", "Call 112"),
         endpoint=REPORT_ENDPOINT,
+        nojs=bi(
+            "<strong>В браузъра ви не работи JavaScript.</strong> Формулярът по-долу може да се чете, но не може "
+            "да изпрати сигнала. Напишете писмо направо до дирекцията по областта, в която се е случило: адресите са "
+            "в <a href=\"#spravochnik\">справочника в края на страницата</a>. При случай в интернет пишете на "
+            "<a href=\"mailto:gdbop@mvr.bg\">gdbop@mvr.bg</a>. "
+            "<strong>Ако дете е в непосредствена опасност, обадете се на 112.</strong>",
+            "<strong>JavaScript is turned off in your browser.</strong> The form below can be read but cannot send the "
+            "report. Write directly to the directorate for the region where it happened: the addresses are in the "
+            "<a href=\"#spravochnik\">directory at the end of this page</a>. For an online case, write to "
+            "<a href=\"mailto:gdbop@mvr.bg\">gdbop@mvr.bg</a>. "
+            "<strong>If a child is in immediate danger, call 112.</strong>"),
         cyber_mail=C2.CYBER["mail"],
         cyber_bg=esc(C2.CYBER["bg"]),
         cyber_en=esc(C2.CYBER["en"]),
@@ -2891,6 +2918,7 @@ def build_campaigns():
           </button>
           <span class="videofacade__hint">{hint}</span>
         </div>
+        <a class="videolink" href="https://www.youtube.com/watch?v={yt}" target="_blank" rel="noopener">{watch}</a>
         {credit}
       </div>""".format(
                 yt=c["youtube"], t=esc(c["title_bg"]),
@@ -2898,6 +2926,7 @@ def build_campaigns():
                 play=esc("Пусни видеото / Play the video"),
                 hint=bi("Натиснете, за да пуснете видеото от YouTube",
                         "Press to load the video from YouTube"),
+                watch=bi("Гледай в YouTube", "Watch on YouTube"),
                 credit=('<p class="videocredit">%s</p>' % bi(c["credit_bg"], c["credit_en"]))
                        if c.get("credit_bg") else "")
         else:
@@ -2954,6 +2983,7 @@ def build_campaigns():
         </button>
         <span class="videofacade__hint">{v_hint}</span>
       </div>
+      <a class="videolink" href="https://www.youtube.com/watch?v={v_id}" target="_blank" rel="noopener">{v_watch}</a>
       <p class="videocredit">{v_credit}</p>
     </div>
   </div>
@@ -2976,6 +3006,7 @@ def build_campaigns():
              "The platform’s video. It loads only when you press play — until then YouTube receives nothing about you.",
              cls="lede"),
         v_id=C2.PLATFORM_VIDEO["youtube"],
+        v_watch=bi("Гледай в YouTube", "Watch on YouTube"),
         v_title=esc(C2.PLATFORM_VIDEO["title_bg"]),
         v_poster=pic(C2.PLATFORM_VIDEO["poster"], C2.PLATFORM_VIDEO["poster_alt_bg"],
                      sizes="(max-width: 880px) 92vw, 820px"),

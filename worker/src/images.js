@@ -38,6 +38,7 @@ export function detectType(b) {
 
 /** Размерите от заглавката, за да не мине „декомпресионна бомба“. */
 export function dimensions(kind, b) {
+  if (b.length < 24) return { w: 0, h: 0 };
   if (kind === 'png') {
     const v = new DataView(b.buffer, b.byteOffset);
     return { w: v.getUint32(16), h: v.getUint32(20) };
@@ -108,23 +109,33 @@ export async function collectImages(form, ref) {
       continue;
     }
 
-    const bytes = new Uint8Array(await value.arrayBuffer());
     const name = String(value.name || 'image').slice(0, 60);
-
-    if (bytes.length === 0 || bytes.length > FILE_LIMITS.maxBytes) {
-      rejected.push({ name, why: 'размерът е извън допустимия' });
+    let bytes;
+    let kind;
+    let w = 0;
+    let h = 0;
+    // Повреденият файл се отказва сам; сигналът продължава без него.
+    // A malformed file is refused on its own; the report goes on without it.
+    try {
+      bytes = new Uint8Array(await value.arrayBuffer());
+      if (bytes.length === 0 || bytes.length > FILE_LIMITS.maxBytes) {
+        rejected.push({ name, why: 'размерът е извън допустимия' });
+        continue;
+      }
+      kind = detectType(bytes);
+      if (!kind) {
+        rejected.push({ name, why: 'не е PNG, JPEG или WebP' });
+        continue;
+      }
+      if (!endsCleanly(kind, bytes)) {
+        rejected.push({ name, why: 'файлът не завършва като изображение' });
+        continue;
+      }
+      ({ w, h } = dimensions(kind, bytes));
+    } catch (e) {
+      rejected.push({ name, why: 'файлът не може да бъде прочетен' });
       continue;
     }
-    const kind = detectType(bytes);
-    if (!kind) {
-      rejected.push({ name, why: 'не е PNG, JPEG или WebP' });
-      continue;
-    }
-    if (!endsCleanly(kind, bytes)) {
-      rejected.push({ name, why: 'файлът не завършва като изображение' });
-      continue;
-    }
-    const { w, h } = dimensions(kind, bytes);
     if (w * h > FILE_LIMITS.maxPixels) {
       rejected.push({ name, why: 'прекалено голямо изображение' });
       continue;

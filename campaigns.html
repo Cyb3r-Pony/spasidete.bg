@@ -27,6 +27,18 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="mask-icon" href="assets/img/mask-icon.svg" color="#1d4e89">
 <link rel="stylesheet" href="assets/css/style.css">
+<noscript>
+  <style>
+    /* Без JavaScript скритите части няма кой да ги отвори, затова стоят
+       отворени, а бутоните, които само скриптът задвижва, се махат.
+       Without JavaScript nothing can open the hidden parts, so they stay open
+       and the buttons that only the script drives are taken away. */
+    .formstep[hidden], .newscard__body[hidden], .tabs__panel[hidden] { display: block !important; }
+    .tabs__panel + .tabs__panel { border-top: 1px solid var(--line); margin-top: 2.2rem; padding-top: 2.2rem; }
+    #stepper, .formnav, .tabs__list, [data-expand],
+    .videofacade__btn, .videofacade__hint { display: none !important; }
+  </style>
+</noscript>
 
 <script>
   /* Задава езика преди рисуване, за да няма премигване.
@@ -109,6 +121,7 @@
           </button>
           <span class="videofacade__hint"><span lang="bg">Натиснете, за да пуснете видеото от YouTube</span><span lang="en">Press to load the video from YouTube</span></span>
         </div>
+        <a class="videolink" href="https://www.youtube.com/watch?v=fyiXOyATDhk" target="_blank" rel="noopener"><span lang="bg">Гледай в YouTube</span><span lang="en">Watch on YouTube</span></a>
         <p class="videocredit"><span lang="bg">Видео: „Доброволци от Детското полицейско управление във Велинград създадоха обучителен клип“, публикувано в канала znamee Pazardjik.</span><span lang="en">Video: “Volunteers from the Children’s Police Department in Velingrad made a training clip”, published on the znamee Pazardjik channel.</span></p>
       </div></div>
 </article><article class="campaign" id="nasilieto-e-bezsilie">
@@ -172,6 +185,7 @@
         </button>
         <span class="videofacade__hint"><span lang="bg">Натиснете, за да пуснете видеото от YouTube</span><span lang="en">Press to load the video from YouTube</span></span>
       </div>
+      <a class="videolink" href="https://www.youtube.com/watch?v=G5PGVCCfQy8" target="_blank" rel="noopener"><span lang="bg">Гледай в YouTube</span><span lang="en">Watch on YouTube</span></a>
       <p class="videocredit"><span lang="bg">Видео: канал ГДБОП-МВР в YouTube.</span><span lang="en">Video: the GDBOP-MVR channel on YouTube.</span></p>
     </div>
   </div>

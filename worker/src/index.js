@@ -112,6 +112,10 @@ function cors(origin, env) {
     .split(',')
     .map((x) => x.trim())
     .filter(Boolean);
+  // Празен списък не бива да значи „отвсякъде“: тогава Worker-ът отказва,
+  // вместо да приема мълчаливо всичко.
+  // An empty list must not mean "from anywhere": the Worker then refuses
+  // instead of quietly accepting everything.
   const ok = origin && allowed.includes(origin);
   const h = {
     'Content-Type': 'application/json; charset=utf-8',
@@ -124,7 +128,7 @@ function cors(origin, env) {
     h['Access-Control-Allow-Headers'] = 'Content-Type';
     h['Access-Control-Max-Age'] = '86400';
   }
-  return { headers: h, ok: ok || allowed.length === 0 };
+  return { headers: h, ok, configured: allowed.length > 0 };
 }
 
 const json = (body, status, headers) =>
@@ -368,6 +372,10 @@ export default {
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: c.headers });
     if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405, c.headers);
+    if (!c.configured) {
+      console.log('ALLOWED_ORIGINS is empty');
+      return json({ ok: false, error: 'unconfigured' }, 503, c.headers);
+    }
     if (!c.ok) return json({ ok: false, error: 'origin' }, 403, c.headers);
 
     // Формулярът праща multipart: частта „report“ носи JSON-а, а частите

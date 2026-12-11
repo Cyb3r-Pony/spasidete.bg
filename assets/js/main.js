@@ -248,6 +248,13 @@
 
   /* ---------- 5. Разгъване на новини / expandable articles ---------- */
 
+  function setExpandLabel(btn, open) {
+    var labels = btn.querySelectorAll('[data-label-open]');
+    for (var i = 0; i < labels.length; i++) {
+      labels[i].textContent = labels[i].getAttribute(open ? 'data-label-close' : 'data-label-open');
+    }
+  }
+
   function initExpanders() {
     var buttons = document.querySelectorAll('[data-expand]');
     for (var i = 0; i < buttons.length; i++) {
@@ -257,12 +264,7 @@
         var open = target.hidden;
         target.hidden = !open;
         this.setAttribute('aria-expanded', String(open));
-        var labels = this.querySelectorAll('[data-label-open]');
-        for (var k = 0; k < labels.length; k++) {
-          labels[k].textContent = open
-            ? labels[k].getAttribute('data-label-close')
-            : labels[k].getAttribute('data-label-open');
-        }
+        setExpandLabel(this, open);
         if (!open) { this.scrollIntoView({ block: 'nearest' }); }
       });
     }
@@ -1150,20 +1152,6 @@
                            '<span lang="en">Opens on YouTube in a new tab</span>';
         }
 
-        // Постоянна връзка под видеото — работи дори ако плейърът откаже.
-        // A permanent link under the video — it works even if the player refuses.
-        var slot = box.parentNode;
-        if (slot && !slot.querySelector('.videolink')) {
-          var a = document.createElement('a');
-          a.className = 'videolink';
-          a.href = watch;
-          a.target = '_blank';
-          a.rel = 'noopener';
-          a.innerHTML = '<span lang="bg">Гледай в YouTube</span>' +
-                        '<span lang="en">Watch on YouTube</span>';
-          var credit = slot.querySelector('.videocredit');
-          if (credit) { slot.insertBefore(a, credit); } else { slot.appendChild(a); }
-        }
       })(boxes[i]);
     }
   }

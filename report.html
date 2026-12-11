@@ -27,6 +27,18 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="mask-icon" href="assets/img/mask-icon.svg" color="#1d4e89">
 <link rel="stylesheet" href="assets/css/style.css">
+<noscript>
+  <style>
+    /* Без JavaScript скритите части няма кой да ги отвори, затова стоят
+       отворени, а бутоните, които само скриптът задвижва, се махат.
+       Without JavaScript nothing can open the hidden parts, so they stay open
+       and the buttons that only the script drives are taken away. */
+    .formstep[hidden], .newscard__body[hidden], .tabs__panel[hidden] { display: block !important; }
+    .tabs__panel + .tabs__panel { border-top: 1px solid var(--line); margin-top: 2.2rem; padding-top: 2.2rem; }
+    #stepper, .formnav, .tabs__list, [data-expand],
+    .videofacade__btn, .videofacade__hint { display: none !important; }
+  </style>
+</noscript>
 
 <script>
   /* Задава езика преди рисуване, за да няма премигване.
@@ -119,6 +131,10 @@
         <li class="stepper__i" data-step="2"><span class="stepper__n">2</span><span lang="bg">Подробности</span><span lang="en">The details</span></li>
         <li class="stepper__i" data-step="3"><span class="stepper__n">3</span><span lang="bg">Преглед</span><span lang="en">Review</span></li>
       </ol>
+
+      <noscript>
+        <div class="callout callout--amber" style="margin:0 0 26px"><span lang="bg"><strong>В браузъра ви не работи JavaScript.</strong> Формулярът по-долу може да се чете, но не може да изпрати сигнала. Напишете писмо направо до дирекцията по областта, в която се е случило: адресите са в <a href="#spravochnik">справочника в края на страницата</a>. При случай в интернет пишете на <a href="mailto:gdbop@mvr.bg">gdbop@mvr.bg</a>. <strong>Ако дете е в непосредствена опасност, обадете се на 112.</strong></span><span lang="en"><strong>JavaScript is turned off in your browser.</strong> The form below can be read but cannot send the report. Write directly to the directorate for the region where it happened: the addresses are in the <a href="#spravochnik">directory at the end of this page</a>. For an online case, write to <a href="mailto:gdbop@mvr.bg">gdbop@mvr.bg</a>. <strong>If a child is in immediate danger, call 112.</strong></span></div>
+      </noscript>
 
       <form class="sigform" id="sigform" novalidate data-endpoint="https://api.spasidete.bg/report"
               data-cyber-mail="gdbop@mvr.bg" data-cyber-bg="Дирекция „Киберпрестъпност“, ГДБОП" data-cyber-en="Cybercrime Directorate, GDBOP">
