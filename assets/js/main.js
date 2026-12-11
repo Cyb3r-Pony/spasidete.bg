@@ -218,11 +218,10 @@
               if (history.replaceState && buttons[idx].dataset.hash) {
                 history.replaceState(null, '', '#' + buttons[idx].dataset.hash);
               }
-              // Смяната на раздел връща читателя в началото на страницата,
-              // за да не започва новия текст от средата му.
-              // Switching a tab returns the reader to the top of the page, so the
-              // new text does not start halfway down.
-              scrollToTop(true);
+              // Читателят остава при самите раздели: страницата не скача
+              // нито нагоре, нито към новия панел.
+              // The reader stays where the tabs are: the page jumps neither to
+              // the top nor down to the new panel.
             });
             buttons[idx].addEventListener('keydown', function (e) {
               var next = null;
@@ -318,9 +317,25 @@
       track.scrollTo({ left: i * step, behavior: 'smooth' });
     }
 
+    // Когато всички снимки се виждат наведнъж, стрелките и точките нямат
+    // какво да въртят и само объркват; затова се скриват.
+    // When every picture is visible at once the arrows and dots have nothing
+    // to move and only confuse, so they are hidden.
+    function scrollable() {
+      return track.scrollWidth - track.clientWidth > 8;
+    }
+    function setControls() {
+      var on = scrollable();
+      if (prev) { prev.hidden = !on; }
+      if (next) { next.hidden = !on; }
+      if (dotsBox) { dotsBox.hidden = !on; }
+      return on;
+    }
+
     // Точки / dots
     function buildDots() {
       dotsBox.innerHTML = '';
+      if (!setControls()) { return; }
       for (var i = 0; i < pages(); i++) {
         (function (idx) {
           var b = document.createElement('button');
@@ -334,6 +349,7 @@
       sync();
     }
     function sync() {
+      if (!dotsBox.querySelectorAll('button').length) { return; }
       var c = current();
       var dots = dotsBox.querySelectorAll('button');
       for (var i = 0; i < dots.length; i++) {
@@ -354,7 +370,7 @@
     // Автоматично превъртане, спира при посягане / autoplay, stops on interaction
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function tick() {
-      if (paused || document.hidden) { return; }
+      if (paused || document.hidden || !scrollable()) { return; }
       var c = current();
       goTo(c >= pages() - 1 ? 0 : c + 1);
     }
@@ -630,7 +646,16 @@
     var MAX_FILES = 5;
     var MAX_BYTES = Math.round(1.5 * 1024 * 1024);   // след прекодирането
     var MAX_SIDE = 2000;                              // по-дългата страна в пиксели
-    var shots = [];                                   // [{name, type, blob, url}]
+    // Видеата вървят като прикачени файлове в самото писмо, а то не може да
+    // мине 40 MB; затова два файла и 10 MB общо, след кодирането в base64 това
+    // е около 14 MB.
+    // Videos travel as attachments inside the letter itself, which cannot
+    // exceed 40 MB; hence two files and 10 MB in total — about 14 MB once
+    // base64-encoded.
+    var MAX_VIDEOS = 2;
+    var MAX_VIDEO_BYTES = 10 * 1024 * 1024;
+    var VIDEO_RE = /^video\/(mp4|webm|quicktime|x-m4v)$/i;
+    var shots = [];                                   // [{name, type, blob, url, kind}]
 
     var fileInput = document.getElementById('f-files');
     var dropBox = document.getElementById('drop');
@@ -687,22 +712,34 @@
       });
     }
 
+    function tooBig(s) {
+      return s.kind === 'video' ? s.blob.size > MAX_VIDEO_BYTES : s.blob.size > MAX_BYTES;
+    }
+
     function renderShots() {
       shotList.innerHTML = '';
       for (var i = 0; i < shots.length; i++) {
         (function (s, idx) {
           var li = document.createElement('li');
-          li.className = 'shot' + (s.blob.size > MAX_BYTES ? ' is-bad' : '');
-          var im = document.createElement('img');
-          im.className = 'shot__img'; im.src = s.url; im.alt = '';
+          li.className = 'shot' + (tooBig(s) ? ' is-bad' : '');
+          var im;
+          if (s.kind === 'video') {
+            im = document.createElement('span');
+            im.className = 'shot__img shot__img--video';
+            im.setAttribute('aria-hidden', 'true');
+            im.textContent = 'MP4';
+          } else {
+            im = document.createElement('img');
+            im.className = 'shot__img'; im.src = s.url; im.alt = '';
+          }
           var meta = document.createElement('div');
           meta.className = 'shot__meta';
           var nm = document.createElement('span');
           nm.className = 'shot__name'; nm.textContent = s.name;
           var sz = document.createElement('span');
           sz.className = 'shot__size';
-          sz.textContent = s.blob.size > MAX_BYTES
-            ? t('твърде голяма (' + kb(s.blob.size) + '), махнете я',
+          sz.textContent = tooBig(s)
+            ? t('твърде голям (' + kb(s.blob.size) + '), махнете го',
                 'too large (' + kb(s.blob.size) + '), please remove it')
             : kb(s.blob.size);
           meta.appendChild(nm); meta.appendChild(sz);
@@ -712,7 +749,7 @@
           rm.textContent = '\u00d7';
           rm.setAttribute('aria-label', t('Махни ', 'Remove ') + s.name);
           rm.addEventListener('click', function () {
-            URL.revokeObjectURL(shots[idx].url);
+            if (shots[idx].url) { URL.revokeObjectURL(shots[idx].url); }
             shots.splice(idx, 1);
             renderShots();
           });
@@ -721,15 +758,22 @@
         })(shots[i], i);
       }
       var total = shots.reduce(function (a, s) { return a + s.blob.size; }, 0);
+      var pics = countKind('image'), vids = countKind('video');
       shotNote.textContent = shots.length
-        ? t(shots.length + ' от ' + MAX_FILES + ' снимки · общо ' + kb(total),
-            shots.length + ' of ' + MAX_FILES + ' images · ' + kb(total) + ' in total')
+        ? t(pics + ' от ' + MAX_FILES + ' снимки, ' + vids + ' от ' + MAX_VIDEOS + ' видеа · общо ' + kb(total),
+            pics + ' of ' + MAX_FILES + ' images, ' + vids + ' of ' + MAX_VIDEOS + ' videos · ' + kb(total) + ' in total')
         : '';
       if (declBox) {
         declBox.hidden = shots.length === 0;
         if (!shots.length) { document.getElementById('f-imgdecl').checked = false; }
       }
-      if (fileInput) { fileInput.disabled = shots.length >= MAX_FILES; }
+      if (fileInput) { fileInput.disabled = pics >= MAX_FILES && vids >= MAX_VIDEOS; }
+    }
+
+    function countKind(kind) {
+      var n = 0;
+      for (var i = 0; i < shots.length; i++) { if (shots[i].kind === kind) { n++; } }
+      return n;
     }
 
     function addFiles(list) {
@@ -740,13 +784,37 @@
         if (!queue.length) {
           renderShots();
           if (skipped) {
-            say(t('Приемат се само PNG, JPEG и WebP, най-много ' + MAX_FILES + ' файла.',
-                  'Only PNG, JPEG and WebP are accepted, at most ' + MAX_FILES + ' files.'), false);
+            say(t('Приемат се снимки (PNG, JPEG, WebP), най-много ' + MAX_FILES + ', и видеа (MP4, WebM, MOV), '
+                  + 'най-много ' + MAX_VIDEOS + ' и до ' + kb(MAX_VIDEO_BYTES) + ' общо.',
+                  'Images (PNG, JPEG, WebP) up to ' + MAX_FILES + ' and videos (MP4, WebM, MOV) up to '
+                  + MAX_VIDEOS + ' and ' + kb(MAX_VIDEO_BYTES) + ' in total are accepted.'), false);
           }
           return;
         }
         var f = queue.shift();
-        if (shots.length >= MAX_FILES || !/^image\/(png|jpe?g|webp)$/i.test(f.type)) {
+        if (VIDEO_RE.test(f.type)) {
+          // Видеото не може да бъде прекодирано в браузъра: приема се както е,
+          // само се проверява големината.
+          // A video cannot be re-encoded in the browser: it is taken as it is,
+          // only its size is checked.
+          var vtotal = 0;
+          for (var vi = 0; vi < shots.length; vi++) {
+            if (shots[vi].kind === 'video') { vtotal += shots[vi].blob.size; }
+          }
+          if (countKind('video') >= MAX_VIDEOS || vtotal + f.size > MAX_VIDEO_BYTES) {
+            skipped++; next(); return;
+          }
+          shots.push({
+            name: (f.name || 'video').slice(0, 60),
+            type: f.type,
+            blob: f,
+            url: '',
+            kind: 'video'
+          });
+          next();
+          return;
+        }
+        if (countKind('image') >= MAX_FILES || !/^image\/(png|jpe?g|webp)$/i.test(f.type)) {
           skipped++; next(); return;
         }
         reencode(f).then(function (blob) {
@@ -755,7 +823,8 @@
             name: (f.name || 'image').replace(/\.[^.]+$/, '').slice(0, 40) + '.' + ext,
             type: blob.type,
             blob: blob,
-            url: URL.createObjectURL(blob)
+            url: URL.createObjectURL(blob),
+            kind: 'image'
           });
           next();
         }).catch(function () { skipped++; next(); });
@@ -781,16 +850,22 @@
 
     function filesProblem() {
       if (!shots.length) { return ''; }
+      var vtotal = 0;
       for (var i = 0; i < shots.length; i++) {
-        if (shots[i].blob.size > MAX_BYTES) {
-          return t('Снимка „' + shots[i].name + '“ е твърде голяма. Махнете я или качете по-малка.',
-                   'The image "' + shots[i].name + '" is too large. Remove it or upload a smaller one.');
+        if (shots[i].kind === 'video') { vtotal += shots[i].blob.size; }
+        if (tooBig(shots[i])) {
+          return t('Файлът „' + shots[i].name + '“ е твърде голям. Махнете го или качете по-малък.',
+                   'The file "' + shots[i].name + '" is too large. Remove it or upload a smaller one.');
         }
+      }
+      if (vtotal > MAX_VIDEO_BYTES) {
+        return t('Видеата са общо ' + kb(vtotal) + '. Таванът е ' + kb(MAX_VIDEO_BYTES) + '.',
+                 'The videos come to ' + kb(vtotal) + ' in total. The limit is ' + kb(MAX_VIDEO_BYTES) + '.');
       }
       var decl = document.getElementById('f-imgdecl');
       if (decl && !decl.checked) {
-        return t('Моля, потвърдете декларацията за прикачените снимки.',
-                 'Please confirm the declaration about the attached images.');
+        return t('Моля, потвърдете декларацията за прикачените файлове.',
+                 'Please confirm the declaration about the attached files.');
       }
       return '';
     }

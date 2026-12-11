@@ -15,14 +15,25 @@
 export const FILE_LIMITS = {
   maxFiles: 5,
   maxBytes: Math.round(1.5 * 1024 * 1024), // на снимка / per image
-  maxTotalBytes: 8 * 1024 * 1024,          // общо / in total
+  maxTotalBytes: 8 * 1024 * 1024,          // общо за снимките / images in total
   maxPixels: 40_000_000,
+  // Видеото не минава през canvas и стига до писмото както е качено. Затова
+  // два файла и 10 MB общо: в base64 това е около 14 MB и писмото остава
+  // далеч под тавана на пощенските сървъри.
+  // Video does not pass through a canvas and reaches the letter as uploaded.
+  // Hence two files and 10 MB in total: about 14 MB once base64-encoded, which
+  // keeps the letter well under what mail servers accept.
+  maxVideos: 2,
+  maxVideoBytes: 10 * 1024 * 1024,
 };
 
 const TYPES = {
   png: { ext: 'png', mime: 'image/png' },
   jpg: { ext: 'jpg', mime: 'image/jpeg' },
   webp: { ext: 'webp', mime: 'image/webp' },
+  mp4: { ext: 'mp4', mime: 'video/mp4', video: true },
+  mov: { ext: 'mov', mime: 'video/quicktime', video: true },
+  webm: { ext: 'webm', mime: 'video/webm', video: true },
 };
 
 const at = (b, sig, pos = 0) => sig.every((v, i) => b[pos + i] === v);
@@ -33,6 +44,26 @@ export function detectType(b) {
   if (at(b, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'png';
   if (at(b, [0xff, 0xd8, 0xff])) return 'jpg';
   if (at(b, [0x52, 0x49, 0x46, 0x46]) && at(b, [0x57, 0x45, 0x42, 0x50], 8)) return 'webp';
+  return '';
+}
+
+/**
+ * Видът на видеото по първите байтове. MP4 и MOV се разпознават по кутията
+ * `ftyp`, WebM по сигнатурата на EBML. Видеото не може да бъде прекодирано в
+ * браузъра, затова тук проверката е по контейнера и по размера.
+ *
+ * The video type from the leading bytes: MP4 and MOV by the `ftyp` box, WebM
+ * by the EBML signature. A video cannot be re-encoded in the browser, so the
+ * check here is on the container and the size.
+ */
+export function detectVideo(b) {
+  if (b.length < 16) return '';
+  if (at(b, [0x1a, 0x45, 0xdf, 0xa3])) return 'webm';
+  if (at(b, [0x66, 0x74, 0x79, 0x70], 4)) {
+    const brand = String.fromCharCode(b[8], b[9], b[10], b[11]);
+    if (brand === 'qt  ') return 'mov';
+    return 'mp4';
+  }
   return '';
 }
 
@@ -102,29 +133,66 @@ export async function collectImages(form, ref) {
   const rejected = [];
   let total = 0;
 
+  let videos = 0;
+  let videoTotal = 0;
+
   for (const [field, value] of form.entries()) {
     if (!field.startsWith('file') || typeof value === 'string') continue;
-    if (files.length >= FILE_LIMITS.maxFiles) {
-      rejected.push({ name: String(value.name || field), why: 'над пет файла' });
-      continue;
-    }
 
     const name = String(value.name || 'image').slice(0, 60);
     let bytes;
     let kind;
     let w = 0;
     let h = 0;
+
+    // Видеата се броят и мерят отделно от снимките.
+    // Videos are counted and measured separately from the images.
+    let head;
+    try {
+      bytes = new Uint8Array(await value.arrayBuffer());
+      head = detectVideo(bytes);
+    } catch (e) {
+      rejected.push({ name, why: 'файлът не може да бъде прочетен' });
+      continue;
+    }
+    if (head) {
+      if (videos >= FILE_LIMITS.maxVideos) {
+        rejected.push({ name, why: 'над две видеа' });
+        continue;
+      }
+      if (bytes.length === 0 || bytes.length > FILE_LIMITS.maxVideoBytes ||
+          videoTotal + bytes.length > FILE_LIMITS.maxVideoBytes) {
+        rejected.push({ name, why: 'видеото надхвърля 10 MB' });
+        continue;
+      }
+      videos += 1;
+      videoTotal += bytes.length;
+      files.push({
+        filename: `${ref}-video-${videos}.${TYPES[head].ext}`,
+        contentType: TYPES[head].mime,
+        bytes,
+        size: bytes.length,
+        width: 0,
+        height: 0,
+        video: true,
+      });
+      continue;
+    }
+
+    if (files.filter((f) => !f.video).length >= FILE_LIMITS.maxFiles) {
+      rejected.push({ name, why: 'над пет снимки' });
+      continue;
+    }
     // Повреденият файл се отказва сам; сигналът продължава без него.
     // A malformed file is refused on its own; the report goes on without it.
     try {
-      bytes = new Uint8Array(await value.arrayBuffer());
       if (bytes.length === 0 || bytes.length > FILE_LIMITS.maxBytes) {
         rejected.push({ name, why: 'размерът е извън допустимия' });
         continue;
       }
       kind = detectType(bytes);
       if (!kind) {
-        rejected.push({ name, why: 'не е PNG, JPEG или WebP' });
+        rejected.push({ name, why: 'не е PNG, JPEG, WebP, MP4, MOV или WebM' });
         continue;
       }
       if (!endsCleanly(kind, bytes)) {
@@ -149,7 +217,7 @@ export async function collectImages(form, ref) {
     files.push({
       // Името се сглобява тук: нищо от подателя не стига до пощата.
       // The name is composed here: nothing from the sender reaches the mailbox.
-      filename: `${ref}-${files.length + 1}.${TYPES[kind].ext}`,
+      filename: `${ref}-${files.filter((f) => !f.video).length + 1}.${TYPES[kind].ext}`,
       contentType: TYPES[kind].mime,
       bytes,
       size: bytes.length,

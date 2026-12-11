@@ -207,13 +207,22 @@ function textBody(d, ref, recipientName) {
     d.links.forEach((u, i) => L.push(`${i + 1}. ${u}`));
   }
   const im = d.images || { files: [], rejected: [] };
-  if (im.files.length) {
+  const pics = im.files.filter((f) => !f.video);
+  const vids = im.files.filter((f) => f.video);
+  if (pics.length) {
     L.push('');
     L.push('--- ПРИКАЧЕНИ СНИМКИ ---');
-    im.files.forEach((f, i) =>
+    pics.forEach((f, i) =>
       L.push(`${i + 1}. ${f.filename} (${Math.max(1, Math.round(f.size / 1024))} KB${f.width ? `, ${f.width}x${f.height}` : ''})`));
     L.push('Снимките са прекодирани в браузъра на подателя: запазена е само');
     L.push('картината, без скритите данни от файла.');
+  }
+  if (vids.length) {
+    L.push('');
+    L.push('--- ПРИКАЧЕНИ ВИДЕА ---');
+    vids.forEach((f, i) => L.push(`${i + 1}. ${f.filename} (${(f.size / 1024 / 1024).toFixed(1)} MB)`));
+    L.push('Видеата не са прекодирани: може да носят скрити данни от');
+    L.push('записващото устройство.');
   }
   if (im.rejected.length) {
     L.push('');
@@ -228,8 +237,8 @@ function textBody(d, ref, recipientName) {
   L.push('Данните са верни: потвърдено (преди изпращане)');
   L.push('Запознат с отговорността по чл. 286 и чл. 326 от НК: потвърдено (преди изпращане)');
   if (im.files.length) {
-    L.push('Снимките не съдържат интимни изображения на дете и не показват тялото');
-    L.push('или нараняванията му: потвърдено (преди изпращане)');
+    L.push('Прикачените файлове не съдържат интимни изображения на дете и не');
+    L.push('показват тялото или нараняванията му: потвърдено (преди изпращане)');
   }
   L.push('');
   L.push('Сигналът е подаден през формуляра на spasidete.bg, портала на МВР за');
@@ -285,11 +294,19 @@ function htmlBody(d, ref, recipientName) {
     : '';
 
   const im = d.images || { files: [], rejected: [] };
-  const shots = im.files.length
-    ? section(`Прикачени снимки (${im.files.length})`,
-        table(im.files.map((f, i) => row(`Снимка ${i + 1}`,
+  const pics = im.files.filter((f) => !f.video);
+  const vids = im.files.filter((f) => f.video);
+  const shots = pics.length
+    ? section(`Прикачени снимки (${pics.length})`,
+        table(pics.map((f, i) => row(`Снимка ${i + 1}`,
           `${esc(f.filename)}<span style="color:#6e6e73"> · ${Math.max(1, Math.round(f.size / 1024))} KB${f.width ? ` · ${f.width}×${f.height}` : ''}</span>`)).join('')) +
         `<p style="margin:10px 0 0;font:400 13px/1.6 ${SANS};color:#6e6e73">Снимките са прикачени към това писмо. Прекодирани са в браузъра на подателя: запазена е само картината, без скритите данни от файла.</p>`)
+    : '';
+  const clips = vids.length
+    ? section(`Прикачени видеа (${vids.length})`,
+        table(vids.map((f, i) => row(`Видео ${i + 1}`,
+          `${esc(f.filename)}<span style="color:#6e6e73"> · ${(f.size / 1024 / 1024).toFixed(1)} MB</span>`)).join('')) +
+        `<p style="margin:10px 0 0;font:400 13px/1.6 ${SANS};color:#6e6e73">Видеата са прикачени както са качени: за разлика от снимките те не са прекодирани, така че може да носят и скрити данни от записващото устройство.</p>`)
     : '';
 
   const bad = im.rejected.length
@@ -305,7 +322,7 @@ function htmlBody(d, ref, recipientName) {
     ['Запознат с отговорността по чл. 286 и чл. 326 от НК', 'потвърдено (преди изпращане)'],
   ];
   if (im.files.length) {
-    confirms.push(['Снимките не съдържат интимни изображения на дете и не показват тялото или нараняванията му',
+    confirms.push(['Прикачените файлове не съдържат интимни изображения на дете и не показват тялото или нараняванията му',
                    'потвърдено (преди изпращане)']);
   }
 
@@ -332,6 +349,7 @@ function htmlBody(d, ref, recipientName) {
         `<div style="font:400 15px/1.7 ${SANS};color:#1d1d1f;white-space:pre-wrap;border:1px solid ${LINE};border-radius:6px;padding:16px 18px;background:#fbfcfe">${esc(d.what)}</div>`)}
       ${links}
       ${shots}
+      ${clips}
       ${bad}
       ${section('Подател', sender)}
       ${section('Потвърждения на подателя', table(confirms.map(([k, v]) => row(k, esc(v))).join('')))}

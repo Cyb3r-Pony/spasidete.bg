@@ -82,22 +82,39 @@ FALLBACK_EMAIL = "priemna@mvr.bg"
 # ==========================================================================
 
 OTHER_CHANNELS = [
-    ("Районно управление на МВР",
-     "Local district police departments",
-     "Най-близкото районно управление приема сигнал на място и по телефон. Телефоните са публикувани на страницата за контакт на съответната областна дирекция.",
-     "The nearest district department takes reports in person and by phone. Numbers are published on each regional directorate’s contact page."),
-    ("Прокуратура на Република България",
-     "Prosecutor’s Office of the Republic of Bulgaria",
-     "Сигнал може да се подаде в районната прокуратура по местоживеене или по местоизвършване на деянието.",
-     "A report can be filed with the district prosecutor’s office where you live or where the act took place."),
-    ("Отдели „Закрила на детето“ към Агенцията за социално подпомагане",
-     "Child Protection Departments at the Social Assistance Agency",
-     "Местната социална служба оценява риска за детето и осигурява подкрепа за него и за семейството му.",
-     "The local social service assesses the risk to the child and arranges support for the child and the family."),
-    ("Национална система 112",
-     "112 — national emergency number",
-     "При непосредствена опасност за живота или здравето на дете. Денонощно, безплатно, от всеки телефон.",
-     "When a child’s life or health is in immediate danger. Round the clock, free, from any phone."),
+    {
+        "bg": "Районно управление на МВР",
+        "en": "Local district police departments",
+        "desc_bg": "Най-близкото районно управление приема сигнал на място и по телефон.",
+        "desc_en": "The nearest district department takes a report in person and by phone.",
+        "links": [("Централа на МВР, 02 982 50 00", "MVR switchboard, 02 982 50 00", "tel:029825000", True)],
+    },
+    {
+        "bg": "Прокуратура на Република България",
+        "en": "Prosecutor’s Office of the Republic of Bulgaria",
+        "desc_bg": "Сигнал може да се подаде в районната прокуратура по местоживеене или по местоизвършване на деянието.",
+        "desc_en": "A report can be filed with the district prosecutor’s office where you live or where the act took place.",
+        "links": [
+            ("Формуляр за сигнал", "Report form", "https://prb.bg/bg/signals", True),
+            ("Указател на прокуратурите", "Directory of prosecutor’s offices",
+             "https://prb.bg/bg/kontakti/ukazatel-na-prokuraturite", False),
+        ],
+    },
+    {
+        "bg": "Отдели „Закрила на детето“ към Агенцията за социално подпомагане",
+        "en": "Child Protection Departments at the Social Assistance Agency",
+        "desc_bg": "Местната социална служба оценява риска за детето и осигурява подкрепа за него и за семейството му.",
+        "desc_en": "The local social service assesses the risk to the child and arranges support for the child and the family.",
+        "links": [("Териториални структури на АСП", "Local offices of the Social Assistance Agency",
+                   "https://asp.government.bg/bg/kontakti/teritorialni-strukturi/", True)],
+    },
+    {
+        "bg": "Национална система 112",
+        "en": "112 — national emergency number",
+        "desc_bg": "При непосредствена опасност за живота или здравето на дете. Денонощно, безплатно, от всеки телефон.",
+        "desc_en": "When a child’s life or health is in immediate danger. Round the clock, free, from any phone.",
+        "links": [("Обади се на 112", "Call 112", "tel:112", True)],
+    },
 ]
 
 # ==========================================================================
