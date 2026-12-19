@@ -1010,6 +1010,7 @@ def build_index():
       </div>
       {sub}
     </div>
+    <figure class="hero__shot">{heroside}</figure>
   </div>
   <div class="wrap">
     <figure class="heroshot">{heroimg}</figure>
@@ -1103,6 +1104,9 @@ def build_index():
             "Едно дете често минава и през трите роли. Затова сайтът не разделя децата на „лоши“ и „добри“, а говори за поведение, което може да се промени.",
             "One child often passes through all three roles. That is why this site does not divide children into “bad” and “good”, but speaks about behaviour that can change.",
         ),
+        heroside=pic("mvr-dete",
+                     "Дете с жезъл и знак на МВР до полицейска служителка",
+                     sizes="(max-width: 900px) 92vw, 460px", eager=True),
         heroimg=pic("agresiya-uchilishte",
                     "Дете, седнало на пода в класна стая, докато съученици стоят около него",
                     sizes="(max-width: 1320px) 94vw, 1236px", eager=True),
@@ -1801,7 +1805,7 @@ def build_report():
     # --- 1. Видовете случаи / the case types -----------------------------
     cases = "".join(
         """<label class="casecard">
-        <input type="radio" name="case" id="case-{i}" value="{i}" data-route="{route}"
+        <input type="radio" name="case" id="case-{i}" value="{i}"
                data-bg="{tbg}" data-en="{ten}">
         <span class="casecard__ico" aria-hidden="true">{ico}</span>
         <span class="casecard__text">
@@ -1810,11 +1814,11 @@ def build_report():
         </span>
         <span class="casecard__dot" aria-hidden="true"></span>
       </label>""".format(
-            i=cid, route=route, ico=ICON[icon],
+            i=cid, ico=ICON[icon],
             tbg=esc(tbg), ten=esc(ten),
             t='<span class="casecard__title">%s</span>' % bi(tbg, ten),
             d='<span class="casecard__desc">%s</span>' % bi(dbg, den))
-        for cid, tbg, ten, icon, route, dbg, den in C2.CASE_TYPES
+        for cid, tbg, ten, icon, dbg, den in C2.CASE_TYPES
     )
 
     relations = "".join(
@@ -1880,11 +1884,11 @@ def build_report():
         "Подай сигнал",
         "File a report",
         "Опишете всички факти и обстоятелства, станали Ви известни, около случая. Формулярът подготвя писмо до "
-        "дежурната част на съответната областна дирекция на МВР, която отговаря за мястото на случилото се, "
-        "а при случай на тормоз в интернет — до дирекция „Киберпрестъпност“, ГДБОП.",
+        "дежурната част на съответната областна дирекция на МВР, която отговаря за мястото на случилото се. "
+        "Когато случаят е изцяло в интернет, писмото отива до дирекция „Киберпрестъпност“, ГДБОП.",
         "Describe every fact and circumstance about the case that is known to you. The form prepares a letter to "
         "the duty unit of the regional directorate of the Ministry of Interior responsible for the place where it "
-        "happened, or, in a case of bullying online, to the Cybercrime Directorate at GDBOP.",
+        "happened. When the case is entirely online, the letter goes to the Cybercrime Directorate at GDBOP.",
         "Подай сигнал", "File a report",
     ) + """
 <section class="section section--rose section--tight">
@@ -1918,7 +1922,7 @@ def build_report():
       </noscript>
 
       <form class="sigform" id="sigform" novalidate data-endpoint="{endpoint}"
-              data-cyber-mail="{cyber_mail}" data-cyber-bg="{cyber_bg}" data-cyber-en="{cyber_en}">
+              >
 
         <!-- Стъпка 1 / step 1 -->
         <section class="formstep" id="step-1" data-step="1">
@@ -2132,9 +2136,6 @@ def build_report():
             "<a href=\"#spravochnik\">directory at the end of this page</a>. For an online case, write to "
             "<a href=\"mailto:gdbop@mvr.bg\">gdbop@mvr.bg</a>. "
             "<strong>If a child is in immediate danger, call 112.</strong>"),
-        cyber_mail=C2.CYBER["mail"],
-        cyber_bg=esc(C2.CYBER["bg"]),
-        cyber_en=esc(C2.CYBER["en"]),
         s1=bi("Ситуацията", "The situation"),
         s2=bi("Подробности", "The details"),
         s3=bi("Преглед", "Review"),

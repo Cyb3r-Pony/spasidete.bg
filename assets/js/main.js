@@ -403,7 +403,6 @@
     if (!form) { return; }
 
     var endpoint = form.getAttribute('data-endpoint') || '';
-    var cyberMail = form.getAttribute('data-cyber-mail') || '';
     var sel = document.getElementById('f-region');
     var status = document.getElementById('formstatus');
     var stepper = document.getElementById('stepper');
@@ -434,15 +433,11 @@
     }
 
     function recipient() {
-      var c = caseInput();
       var o = regionOpt();
-      var cyber = {
-        mail: cyberMail,
-        dir: form.getAttribute('data-cyber-' + lang()) || form.getAttribute('data-cyber-bg') || ''
-      };
-      // Случаите в интернет отиват при „Киберпрестъпност“ независимо от областта.
-      // Online cases go to the Cybercrime Directorate whatever the region is.
-      if (c && c.getAttribute('data-route') === 'cyber') { return cyber; }
+      // Решава мястото на случая, не видът му: област -> нейната ОДМВР,
+      // „В интернет“ -> „Киберпрестъпност“, „Не съм сигурен“ -> приемната.
+      // The place decides, not the type: a region goes to its own directorate,
+      // "Online" to the Cybercrime Directorate, "Not sure" to the reception.
       if (!o) { return null; }
       if (o.getAttribute('data-nodir') === '1') {
         return {
@@ -926,6 +921,40 @@
       dateWrap.classList.add('has-cal');
       calBtn.hidden = false;
 
+      // Видимото поле става обикновено текстово и само за четене, а самата
+      // стойност остава в скрито поле. Така родният дребен календар на
+      // браузъра няма откъде да се отвори: единственият път е нашият.
+      // The visible field becomes a plain read-only text box while the value
+      // itself stays in a hidden field. That leaves the browser's own small
+      // picker no way to open: ours is the only one.
+      var face = document.createElement('input');
+      face.type = 'text';
+      face.id = 'f-date-view';
+      face.className = 'datefield__view';
+      face.readOnly = true;
+      face.autocomplete = 'off';
+      face.setAttribute('inputmode', 'none');
+      dateEl.parentNode.insertBefore(face, dateEl);
+      dateEl.type = 'hidden';
+      var dateLabel = document.querySelector('label[for="f-date"]');
+      if (dateLabel) { dateLabel.setAttribute('for', 'f-date-view'); }
+
+      function human(iso) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+        if (!m) { return ''; }
+        return m[3] + '.' + m[2] + '.' + m[1] + (lang() === 'en' ? '' : ' г.');
+      }
+      function syncFace() {
+        face.value = human(dateEl.value);
+        face.placeholder = t('дд.мм.гггг', 'dd.mm.yyyy');
+      }
+      function setDate(iso) {
+        dateEl.value = iso;
+        syncFace();
+        dateEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      syncFace();
+
       var view = new Date();        // показаният месец / the month on screen
       var open = false;
 
@@ -995,16 +1024,27 @@
         calBox.hidden = true;
         open = false;
         calBtn.setAttribute('aria-expanded', 'false');
-        if (back) { calBtn.focus(); }
+        if (back) { face.focus(); }
       }
 
       calBtn.addEventListener('click', function () { if (open) { hide(true); } else { show(); } });
+      face.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      face.addEventListener('click', function () { if (!open) { show(); } });
+      face.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          show();
+        }
+        if (e.key === 'Backspace' || e.key === 'Delete') {
+          e.preventDefault();
+          setDate('');
+        }
+      });
 
       calBox.addEventListener('click', function (e) {
         var day = e.target.closest ? e.target.closest('.cal__day') : null;
         if (day && !day.disabled) {
-          dateEl.value = day.getAttribute('data-iso');
-          dateEl.dispatchEvent(new Event('change', { bubbles: true }));
+          setDate(day.getAttribute('data-iso'));
           hide(true);
           return;
         }
@@ -1013,16 +1053,8 @@
         var what = nav.getAttribute('data-cal');
         if (what === 'prev') { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); draw(); }
         if (what === 'next') { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); draw(); }
-        if (what === 'today') {
-          dateEl.value = todayIso;
-          dateEl.dispatchEvent(new Event('change', { bubbles: true }));
-          hide(true);
-        }
-        if (what === 'clear') {
-          dateEl.value = '';
-          dateEl.dispatchEvent(new Event('change', { bubbles: true }));
-          hide(true);
-        }
+        if (what === 'today') { setDate(todayIso); hide(true); }
+        if (what === 'clear') { setDate(''); hide(true); }
       });
 
       calBox.addEventListener('keydown', function (e) {
@@ -1050,7 +1082,10 @@
       });
       // При смяна на езика календарът се пренарисува с новите имена.
       // On a language change the calendar is redrawn with the new names.
-      document.addEventListener('sd:lang', function () { if (open) { draw(); } });
+      document.addEventListener('sd:lang', function () {
+        syncFace();
+        if (open) { draw(); }
+      });
     }
 
     sel.addEventListener('change', function () {

@@ -96,7 +96,7 @@
   <div class="wrap">
     <div class="crumbs"><a href="index.html"><span lang="bg">Начало</span><span lang="en">Home</span></a><span aria-hidden="true">/</span><span lang="bg">Подай сигнал</span><span lang="en">File a report</span></div>
     <h1 lang="bg">Подай сигнал</h1><h1 lang="en">File a report</h1>
-    <p lang="bg">Опишете всички факти и обстоятелства, станали Ви известни, около случая. Формулярът подготвя писмо до дежурната част на съответната областна дирекция на МВР, която отговаря за мястото на случилото се, а при случай на тормоз в интернет — до дирекция „Киберпрестъпност“, ГДБОП.</p><p lang="en">Describe every fact and circumstance about the case that is known to you. The form prepares a letter to the duty unit of the regional directorate of the Ministry of Interior responsible for the place where it happened, or, in a case of bullying online, to the Cybercrime Directorate at GDBOP.</p>
+    <p lang="bg">Опишете всички факти и обстоятелства, станали Ви известни, около случая. Формулярът подготвя писмо до дежурната част на съответната областна дирекция на МВР, която отговаря за мястото на случилото се. Когато случаят е изцяло в интернет, писмото отива до дирекция „Киберпрестъпност“, ГДБОП.</p><p lang="en">Describe every fact and circumstance about the case that is known to you. The form prepares a letter to the duty unit of the regional directorate of the Ministry of Interior responsible for the place where it happened. When the case is entirely online, the letter goes to the Cybercrime Directorate at GDBOP.</p>
   </div>
 </section>
 
@@ -131,7 +131,7 @@
       </noscript>
 
       <form class="sigform" id="sigform" novalidate data-endpoint="https://api.spasidete.bg/report"
-              data-cyber-mail="gdbop@mvr.bg" data-cyber-bg="Дирекция „Киберпрестъпност“, ГДБОП" data-cyber-en="Cybercrime Directorate, GDBOP">
+              >
 
         <!-- Стъпка 1 / step 1 -->
         <section class="formstep" id="step-1" data-step="1">
@@ -142,7 +142,7 @@
 
           <div class="cases" role="radiogroup" aria-label="Вид на случая / the type of case">
             <label class="casecard">
-        <input type="radio" name="case" id="case-online" value="online" data-route="cyber"
+        <input type="radio" name="case" id="case-online" value="online"
                data-bg="Тормоз в интернет" data-en="Bullying online">
         <span class="casecard__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5"/></svg></span>
         <span class="casecard__text">
@@ -151,7 +151,7 @@
         </span>
         <span class="casecard__dot" aria-hidden="true"></span>
       </label><label class="casecard">
-        <input type="radio" name="case" id="case-school" value="school" data-route="region"
+        <input type="radio" name="case" id="case-school" value="school"
                data-bg="Насилие в училище" data-en="Violence at school">
         <span class="casecard__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 5l9 5.5"/><path d="M5 12v8.5h14V12"/><path d="M9.5 20.5V15h5v5.5"/></svg></span>
         <span class="casecard__text">
@@ -160,7 +160,7 @@
         </span>
         <span class="casecard__dot" aria-hidden="true"></span>
       </label><label class="casecard">
-        <input type="radio" name="case" id="case-home" value="home" data-route="region"
+        <input type="radio" name="case" id="case-home" value="home"
                data-bg="Насилие у дома" data-en="Violence at home">
         <span class="casecard__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 4l8.5 6.8"/><path d="M5.5 12.3v8.2h13v-8.2"/><path d="M12 20.5v-4.6"/></svg></span>
         <span class="casecard__text">
@@ -169,7 +169,7 @@
         </span>
         <span class="casecard__dot" aria-hidden="true"></span>
       </label><label class="casecard">
-        <input type="radio" name="case" id="case-sextortion" value="sextortion" data-route="cyber"
+        <input type="radio" name="case" id="case-sextortion" value="sextortion"
                data-bg="Изнудване и подмамване" data-en="Extortion and grooming">
         <span class="casecard__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.4" r="1.1" fill="currentColor" stroke="none"/></svg></span>
         <span class="casecard__text">
@@ -178,7 +178,7 @@
         </span>
         <span class="casecard__dot" aria-hidden="true"></span>
       </label><label class="casecard">
-        <input type="radio" name="case" id="case-threats" value="threats" data-route="region"
+        <input type="radio" name="case" id="case-threats" value="threats"
                data-bg="Заплахи и опасни групи" data-en="Threats and dangerous groups">
         <span class="casecard__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 22 20.4H2Z"/><line x1="12" y1="10" x2="12" y2="14.4"/><circle cx="12" cy="17.3" r="1" fill="currentColor" stroke="none"/></svg></span>
         <span class="casecard__text">
@@ -187,7 +187,7 @@
         </span>
         <span class="casecard__dot" aria-hidden="true"></span>
       </label><label class="casecard">
-        <input type="radio" name="case" id="case-other" value="other" data-route="region"
+        <input type="radio" name="case" id="case-other" value="other"
                data-bg="Друго / не съм сигурен" data-en="Other / not sure">
         <span class="casecard__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v11H9.5L5 20.4V16.5H4Z"/><line x1="8" y1="9.5" x2="16" y2="9.5"/><line x1="8" y1="12.8" x2="13" y2="12.8"/></svg></span>
         <span class="casecard__text">

@@ -64,9 +64,15 @@ const RELATION_LABELS = {
 
 // Случаите, които по правило отиват при „Киберпрестъпност“.
 // The case types that go to the Cybercrime Directorate as a rule.
-const CYBER_CASES = new Set(['online', 'sextortion']);
-const CYBER_MAIL = 'gdbop@mvr.bg';
-const CYBER_NAME = 'Дирекция „Киберпрестъпност“, ГДБОП';
+/* Получателят зависи САМО от мястото на случая, не от вида му. Избраната
+   област води до своята ОДМВР; „В интернет“ води до дирекция
+   „Киберпрестъпност“; „Не съм сигурен“ — до приемната на МВР. Трите адреса
+   стоят в recipients.js и се пишат от build.py.
+
+   The recipient depends ONLY on where the case happened, never on its type.
+   A region leads to its own regional directorate; "Online" leads to the
+   Cybercrime Directorate; "Not sure" to the Ministry's public reception. All
+   three live in recipients.js and are written by build.py. */
 
 /* ---------- помощни / helpers ---------- */
 
@@ -486,15 +492,15 @@ export default {
     // browser sent: otherwise a report could be aimed at another directorate
     // or at someone else's mailbox.
     const regionId = oneLine(body.regionId, 40).toLowerCase();
-    let to = CYBER_CASES.has(d.caseId) ? CYBER_MAIL : REGION_MAIL[regionId];
+    let to = REGION_MAIL[regionId];
     if (!to || !ALLOWED_TO.has(to)) return json({ ok: false, error: 'recipient' }, 400, c.headers);
     if (env.FORCE_TO) to = env.FORCE_TO;
 
     // Името на получателя също идва от таблицата: от браузъра стига само
-    // кой е случаят и коя е областта.
+    // коя е областта.
     // The recipient's name comes from the table too: all the browser supplies
-    // is which case and which region.
-    const recipientName = (CYBER_CASES.has(d.caseId) ? CYBER_NAME : REGION_NAME[regionId]) || to;
+    // is which region.
+    const recipientName = REGION_NAME[regionId] || to;
     const ref = reference();
     d.sentAt = new Date().toLocaleString('bg-BG', { timeZone: 'Europe/Sofia' });
     d.date = bgDate(d.date);

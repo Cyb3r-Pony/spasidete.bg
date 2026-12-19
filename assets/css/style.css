@@ -423,6 +423,15 @@ html[data-lang="en"] [lang="bg"] { display: none !important; }
 .hero { background: var(--bg); border-bottom: 1px solid var(--line-soft); }
 .hero__inner {
   padding-block: clamp(3.2rem, 2rem + 5.5vw, 6.5rem);
+  display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center;
+}
+.hero__shot { margin: 0; }
+.hero__shot img {
+  width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+  border-radius: var(--r-lg); display: block;
+}
+@media (max-width: 960px) {
+  .hero__inner { grid-template-columns: 1fr; gap: 34px; }
 }
 .hero h1 { margin-bottom: .4em; max-width: 17ch; }
 .hero p { color: var(--ink-2); font-size: clamp(1.05rem, .98rem + .45vw, 1.3rem); line-height: 1.48; max-width: 48ch; }
@@ -1073,12 +1082,13 @@ html[data-lang="en"] [lang="bg"] { display: none !important; }
 }
 
 .datefield { position: relative; }
-.datefield input[type="date"] { width: 100%; }
-/* Когато календарът на сайта работи, родният бутон на браузъра само обърква.
-   With the site's own calendar in place, the browser's own button only confuses. */
-.datefield.has-cal input[type="date"] { padding-right: 52px; }
-.datefield.has-cal input[type="date"]::-webkit-calendar-picker-indicator { display: none; }
-.datefield.has-cal input[type="date"]::-webkit-inner-spin-button { display: none; }
+.datefield input { width: 100%; }
+/* Когато календарът на сайта работи, видимото поле е обикновено текстово и
+   само се чете: така родният дребен календар на браузъра изобщо не се явява.
+   With the site's own calendar in place the visible field is a plain
+   read-only text box, so the browser's own small picker never appears. */
+.datefield__view { padding-right: 52px !important; cursor: pointer; }
+.datefield__view::selection { background: transparent; }
 
 .datefield__btn {
   position: absolute; top: 0; right: 0; height: 100%; width: 46px;

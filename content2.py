@@ -124,26 +124,28 @@ CITIZENS_CLOSING_EN = (
 
 # ==========================================================================
 #  Видове случаи във формуляра / the case types in the report form
-#  (id, bg, en, икона, получател: "cyber" | "region")
+#  (id, bg, en, икона)
+#  Получателят НЕ зависи от вида на случая, а само от мястото му.
+#  The recipient does NOT depend on the type of case, only on where it happened.
 # ==========================================================================
 
 CASE_TYPES = [
-    ("online",     "Тормоз в интернет",      "Bullying online",            "phone",  "cyber",
+    ("online",     "Тормоз в интернет",      "Bullying online",            "phone",
      "Обиди, заплахи и унижение в социалните мрежи, чатовете и игрите; фалшиви профили; разпространение на снимки или записи.",
      "Insults, threats and humiliation on social networks, in chats and games; fake profiles; the spreading of photos or recordings."),
-    ("school",     "Насилие в училище",      "Violence at school",         "school", "region",
+    ("school",     "Насилие в училище",      "Violence at school",         "school",
      "Побой, системен тормоз, заплахи или изолиране в училище, в двора или по пътя до него.",
      "Assault, systematic bullying, threats or exclusion at school, in the yard or on the way there."),
-    ("home",       "Насилие у дома",         "Violence at home",           "home",   "region",
+    ("home",       "Насилие у дома",         "Violence at home",           "home",
      "Физическо, психическо или сексуално насилие в семейството, пренебрегване, дете, което е свидетел на домашно насилие.",
      "Physical, psychological or sexual violence in the family, neglect, a child witnessing domestic violence."),
-    ("sextortion", "Изнудване и подмамване", "Extortion and grooming",     "lock",   "cyber",
+    ("sextortion", "Изнудване и подмамване", "Extortion and grooming",     "lock",
      "Изнудване с интимни снимки, подмамване на дете онлайн, склоняване към срещи или към изпращане на снимки.",
      "Extortion with intimate images, online grooming, pressure to meet or to send photos."),
-    ("threats",    "Заплахи и опасни групи", "Threats and dangerous groups", "warn", "region",
+    ("threats",    "Заплахи и опасни групи", "Threats and dangerous groups", "warn",
      "Заплахи за живота и здравето, въвличане в група, която подтиква към насилие, към самонараняване или към престъпление.",
      "Threats to life and health, drawing a child into a group that pushes towards violence, self-harm or crime."),
-    ("other",      "Друго / не съм сигурен", "Other / not sure",           "chat",   "region",
+    ("other",      "Друго / не съм сигурен", "Other / not sure",           "chat",
      "Случаят е различен от гореизброените. Опишете го с ваши думи.",
      "The case is different from those listed above. Tell it in your own words."),
 ]
