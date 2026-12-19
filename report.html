@@ -261,7 +261,15 @@
           <div class="field field--split">
             <div>
               <label for="f-date"><span lang="bg">Кога се е случило</span><span lang="en">When it happened</span></label>
-              <input type="date" id="f-date" name="date">
+              <div class="datefield" id="datefield">
+                <input type="date" id="f-date" name="date">
+                <button class="datefield__btn" type="button" id="f-date-btn"
+                        aria-expanded="false" aria-controls="f-cal" hidden>
+                  <span class="datefield__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="5" width="17.6" height="16" rx="2.4"/><line x1="3.2" y1="9.6" x2="20.8" y2="9.6"/><line x1="8" y1="3" x2="8" y2="6.4"/><line x1="16" y1="3" x2="16" y2="6.4"/></svg></span>
+                  <span class="vh"><span lang="bg">Отвори календара</span><span lang="en">Open the calendar</span></span>
+                </button>
+                <div class="cal" id="f-cal" hidden></div>
+              </div>
               <p class="hint"><span lang="bg">Ако се повтаря, посочете датата на последния случай.</span><span lang="en">If it is repeated, give the date of the most recent incident.</span></p>
             </div>
             <div>

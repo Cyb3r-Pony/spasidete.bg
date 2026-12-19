@@ -211,6 +211,7 @@ ICON = {
     "check": _SVG % (18, 18, '<polyline points="4 12.5 9.5 18 20 6.5"/>'),
     "image": _SVG % (24, 24, '<rect x="3" y="4.5" width="18" height="15" rx="2.4"/><circle cx="8.6" cy="10" r="1.6"/><path d="M3.4 16.6 8.5 12l3.6 3.2 3.4-3 4.9 4.4"/>'),
     "plus": _SVG % (16, 16, '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'),
+    "cal": _SVG % (20, 20, '<rect x="3.2" y="5" width="17.6" height="16" rx="2.4"/><line x1="3.2" y1="9.6" x2="20.8" y2="9.6"/><line x1="8" y1="3" x2="8" y2="6.4"/><line x1="16" y1="3" x2="16" y2="6.4"/>'),
 }
 
 # --------------------------------------------------------------------------
@@ -1075,11 +1076,11 @@ def build_index():
         ),
         cta1=bi("Подай сигнал", "File a report"),
         feye=bi("Трите посоки", "The three directions"),
-        fh=h(2, "Агресията в детския свят не е само онлайн и не е само в училище. "
-                "Тя идва от три посоки и всяка иска различен отговор.",
-             "Aggression in the world of children is not only online and not only at school. "
-             "It comes from three directions, and each calls for a different answer."),
-        fp="",
+        fh=h(2, "Агресията в детския свят не е само онлайн и не е само в училище.",
+             "Aggression in the world of children is not only online and not only at school."),
+        fp=p("Тя идва от три посоки и всяка иска различен отговор.",
+             "It comes from three directions, and each calls for a different answer.",
+             cls="lede"),
         f1t=bi("Към детето", "Against a child"),
         f1h=h(3, "Когато детето е жертва", "When the child is the victim"),
         f1p=p("Побой, заплахи, изнудване, подигравки, изключване от групата, разпространение на снимки и записи. "
@@ -1964,7 +1965,15 @@ def build_report():
           <div class="field field--split">
             <div>
               <label for="f-date">{l_date}</label>
-              <input type="date" id="f-date" name="date">
+              <div class="datefield" id="datefield">
+                <input type="date" id="f-date" name="date">
+                <button class="datefield__btn" type="button" id="f-date-btn"
+                        aria-expanded="false" aria-controls="f-cal" hidden>
+                  <span class="datefield__ico" aria-hidden="true">{ic_cal}</span>
+                  <span class="vh">{l_cal}</span>
+                </button>
+                <div class="cal" id="f-cal" hidden></div>
+              </div>
               <p class="hint">{hint_date}</p>
             </div>
             <div>
@@ -2151,6 +2160,8 @@ def build_report():
         hint_place=bi("Например: гр. Пловдив, 25-то СУ, двора зад физкултурния салон.",
                       "For example: Plovdiv, School No. 25, the yard behind the gym."),
         l_date=bi("Кога се е случило", "When it happened"),
+        l_cal=bi("Отвори календара", "Open the calendar"),
+        ic_cal=ICON["cal"],
         hint_date=bi("Ако се повтаря, посочете датата на последния случай.",
                      "If it is repeated, give the date of the most recent incident."),
         l_when=bi("Час или период", "Time or period"),

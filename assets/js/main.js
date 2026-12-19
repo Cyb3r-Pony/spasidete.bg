@@ -46,6 +46,13 @@
       var d = desc.getAttribute('data-desc-' + lang);
       if (d) { desc.setAttribute('content', d); }
     }
+
+    // Частите, които се рисуват от JavaScript (например календарът), трябва
+    // да научат за смяната. Parts drawn by JavaScript (the calendar, say)
+    // need to hear about the change.
+    try {
+      document.dispatchEvent(new CustomEvent('sd:lang', { detail: lang }));
+    } catch (e) { /* стари браузъри / older browsers */ }
   }
 
   function initLang() {
@@ -884,12 +891,166 @@
     count();
 
     var dateEl = document.getElementById('f-date');
+    var todayIso = '';
     if (dateEl) {
-      var now = new Date();
-      var iso = now.getFullYear() + '-' +
-                String(now.getMonth() + 1).padStart(2, '0') + '-' +
-                String(now.getDate()).padStart(2, '0');
-      dateEl.setAttribute('max', iso);
+      todayIso = isoOf(new Date());
+      dateEl.setAttribute('max', todayIso);
+    }
+
+    /* ----- календарът за датата / the date calendar -----
+       Полето си остава <input type="date">: то носи стойността, работи и без
+       JavaScript и валидира сам_о. Календарът отгоре е само по-четимият начин
+       да се избере ден.
+       The field stays an <input type="date">: it holds the value, works
+       without JavaScript and validates itself. The calendar on top is only
+       the more legible way to pick a day. */
+
+    function isoOf(d) {
+      return d.getFullYear() + '-' +
+             String(d.getMonth() + 1).padStart(2, '0') + '-' +
+             String(d.getDate()).padStart(2, '0');
+    }
+
+    var MONTHS_BG = ['януари', 'февруари', 'март', 'април', 'май', 'юни',
+                     'юли', 'август', 'септември', 'октомври', 'ноември', 'декември'];
+    var MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June',
+                     'July', 'August', 'September', 'October', 'November', 'December'];
+    var DOWS_BG = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'];
+    var DOWS_EN = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+
+    var calBox = document.getElementById('f-cal');
+    var calBtn = document.getElementById('f-date-btn');
+    var dateWrap = document.getElementById('datefield');
+
+    if (dateEl && calBox && calBtn && dateWrap) {
+      dateWrap.classList.add('has-cal');
+      calBtn.hidden = false;
+
+      var view = new Date();        // показаният месец / the month on screen
+      var open = false;
+
+      function selectedDate() {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateEl.value || '');
+        return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+      }
+
+      function draw(focusIso) {
+        var months = lang() === 'en' ? MONTHS_EN : MONTHS_BG;
+        var dows = lang() === 'en' ? DOWS_EN : DOWS_BG;
+        var y = view.getFullYear(), mo = view.getMonth();
+        var first = new Date(y, mo, 1);
+        var lead = (first.getDay() + 6) % 7;          // понеделник е първи
+        var days = new Date(y, mo + 1, 0).getDate();
+        var sel = selectedDate();
+        var selIso = sel ? isoOf(sel) : '';
+        var thisMonth = new Date();
+        var atLatest = y === thisMonth.getFullYear() && mo === thisMonth.getMonth();
+
+        var html = '<div class="cal__head">' +
+          '<button class="cal__nav" type="button" data-cal="prev" aria-label="' +
+            t('Предишен месец', 'Previous month') + '">&#8249;</button>' +
+          '<div class="cal__title" aria-live="polite">' + months[mo] + ' ' + y + '</div>' +
+          '<button class="cal__nav" type="button" data-cal="next"' + (atLatest ? ' disabled' : '') +
+            ' aria-label="' + t('Следващ месец', 'Next month') + '">&#8250;</button>' +
+          '</div><div class="cal__dows" aria-hidden="true">';
+        for (var d = 0; d < 7; d++) { html += '<span class="cal__dow">' + dows[d] + '</span>'; }
+        html += '</div><div class="cal__grid" role="group" aria-label="' +
+                months[mo] + ' ' + y + '">';
+        for (var i = 0; i < lead; i++) { html += '<span class="cal__empty"></span>'; }
+        for (var day = 1; day <= days; day++) {
+          var iso2 = isoOf(new Date(y, mo, day));
+          var future = iso2 > todayIso;
+          html += '<button class="cal__day' + (iso2 === todayIso ? ' is-today' : '') +
+            '" type="button" data-iso="' + iso2 + '"' +
+            (future ? ' disabled' : '') +
+            ' aria-pressed="' + (iso2 === selIso ? 'true' : 'false') + '">' + day + '</button>';
+        }
+        html += '</div><div class="cal__foot">' +
+          '<button type="button" data-cal="today">' + t('Днес', 'Today') + '</button>' +
+          '<button type="button" data-cal="clear">' + t('Изчисти', 'Clear') + '</button>' +
+          '</div>';
+        calBox.innerHTML = html;
+
+        if (focusIso) {
+          var f = calBox.querySelector('[data-iso="' + focusIso + '"]:not([disabled])');
+          if (f) { f.focus(); }
+        }
+      }
+
+      function show() {
+        var sel = selectedDate();
+        view = sel || new Date();
+        draw();
+        calBox.hidden = false;
+        open = true;
+        calBtn.setAttribute('aria-expanded', 'true');
+        var start = calBox.querySelector('[aria-pressed="true"]') ||
+                    calBox.querySelector('.is-today:not([disabled])') ||
+                    calBox.querySelector('.cal__day:not([disabled])');
+        if (start) { start.focus(); }
+      }
+
+      function hide(back) {
+        if (!open) { return; }
+        calBox.hidden = true;
+        open = false;
+        calBtn.setAttribute('aria-expanded', 'false');
+        if (back) { calBtn.focus(); }
+      }
+
+      calBtn.addEventListener('click', function () { if (open) { hide(true); } else { show(); } });
+
+      calBox.addEventListener('click', function (e) {
+        var day = e.target.closest ? e.target.closest('.cal__day') : null;
+        if (day && !day.disabled) {
+          dateEl.value = day.getAttribute('data-iso');
+          dateEl.dispatchEvent(new Event('change', { bubbles: true }));
+          hide(true);
+          return;
+        }
+        var nav = e.target.closest ? e.target.closest('[data-cal]') : null;
+        if (!nav) { return; }
+        var what = nav.getAttribute('data-cal');
+        if (what === 'prev') { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); draw(); }
+        if (what === 'next') { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); draw(); }
+        if (what === 'today') {
+          dateEl.value = todayIso;
+          dateEl.dispatchEvent(new Event('change', { bubbles: true }));
+          hide(true);
+        }
+        if (what === 'clear') {
+          dateEl.value = '';
+          dateEl.dispatchEvent(new Event('change', { bubbles: true }));
+          hide(true);
+        }
+      });
+
+      calBox.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { e.preventDefault(); hide(true); return; }
+        var cur = e.target.getAttribute && e.target.getAttribute('data-iso');
+        if (!cur) { return; }
+        var step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+        var jump = { PageUp: -1, PageDown: 1 }[e.key];
+        if (step === undefined && jump === undefined) { return; }
+        e.preventDefault();
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(cur);
+        var d2 = new Date(+m[1], +m[2] - 1, +m[3]);
+        if (step !== undefined) { d2.setDate(d2.getDate() + step); }
+        else { d2.setMonth(d2.getMonth() + jump); }
+        if (isoOf(d2) > todayIso) { return; }
+        view = new Date(d2.getFullYear(), d2.getMonth(), 1);
+        draw(isoOf(d2));
+      });
+
+      document.addEventListener('click', function (e) {
+        if (open && !dateWrap.contains(e.target)) { hide(false); }
+      });
+      document.addEventListener('focusin', function (e) {
+        if (open && !dateWrap.contains(e.target)) { hide(false); }
+      });
+      // При смяна на езика календарът се пренарисува с новите имена.
+      // On a language change the calendar is redrawn with the new names.
+      document.addEventListener('sd:lang', function () { if (open) { draw(); } });
     }
 
     sel.addEventListener('change', function () {
