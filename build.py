@@ -242,12 +242,12 @@ EU_STARS = _eu_stars()
 # --------------------------------------------------------------------------
 
 NAV = [
-    ("bullying.html", "Агресия и насилие", "Aggression &amp; violence"),
+    ("bullying.html", "Агресия, тормоз и насилие", "Aggression, bullying &amp; violence"),
     ("advice.html", "Съвети", "Advice"),
-    ("help.html", "Помощ", "Help"),
+
     ("campaigns.html", "Кампании", "Campaigns"),
     ("news.html", "Новини", "News"),
-    ("contact.html", "Контакти", "Contact"),
+    ("contact.html", "Помощ и контакти", "Help &amp; contacts"),
     ("about.html", "За нас", "About"),
 ]
 
@@ -349,8 +349,7 @@ HEAD = """<!DOCTYPE html>
 <div class="urgent">
   <div class="wrap urgent__inner">
     <span class="urgent__dot" aria-hidden="true"></span>
-    {t_emergency}
-    <a href="tel:112">112 <small>{t_emergency_sm}</small></a>
+    {t_emergency}<a href="tel:112">112</a>
   </div>
 </div>
 
@@ -504,12 +503,10 @@ def page(filename, title_bg, title_en, desc_bg, desc_en, body, preload="", head_
         ),
         t_mainnav="Основна навигация / Main navigation",
         t_emergency=bi(
-            "Ако дете е в опасност в момента, звъннете веднага:",
-            "If a child is in danger right now, call immediately:",
+            "Ако дете е в опасност в момента, позвънете веднага на тел.&nbsp;",
+            "If a child is in danger right now, call&nbsp;",
             tag="b",
         ),
-        t_emergency_sm=bi("спешен", "emergency"),
-        t_child_sm=bi("линия за деца", "child line"),
         nav=nav_html(filename),
         preload=preload,
         brandmark=logo("logo-spasidete", cls="brand__mark",
@@ -524,7 +521,7 @@ def page(filename, title_bg, title_en, desc_bg, desc_en, body, preload="", head_
         ),
         f_blurb=p(
             "Национален информационен портал на Министерството на вътрешните работи за агресията в "
-            "детския свят във всичките ѝ форми, от деца, към деца и между деца, в училище, на улицата "
+            "детския свят във всичките ѝ форми – от деца, към деца и между деца, в училище, на улицата "
             "и онлайн, и за това къде всеки може да потърси помощ.",
             "A national information portal of the Ministry of Interior on aggression in the world of children in "
             "all its forms — by children, against children and between children, at school, in the street and "
@@ -583,6 +580,8 @@ def pagehead(bg_title, en_title, bg_sub, en_sub, crumb_bg, crumb_en, photo=None)
 # ==========================================================================
 
 # --- Телефонни линии и институции (от документа на МВР) -------------------
+# --- Телефоните в раздел „Помощ и контакти“, в реда от документа на МВР ---
+# --- The numbers in the "Help and contacts" section, in the Ministry's order ---
 HELPLINES = [
     {
         "badge": "112", "badge_sm_bg": "24/7", "badge_sm_en": "24/7",
@@ -595,14 +594,16 @@ HELPLINES = [
         "email": None,
     },
     {
-        "badge": "116 111", "badge_sm_bg": "безплатно", "badge_sm_en": "free",
-        "tel": "116111", "urgent": False,
-        "name_bg": "Национална телефонна линия за деца (ДАЗД)",
-        "name_en": "National Child Helpline (SACP)",
-        "desc_bg": "Безплатна и денонощна линия на Държавната агенция за закрила на детето. Деца могат да се обадят сами, анонимно, за всичко, което ги тревожи.",
-        "desc_en": "A free, round-the-clock line run by the State Agency for Child Protection. Children can call on their own, anonymously, about anything that worries them.",
-        "site": "https://116111.bg/", "site_label": "116111.bg",
+        "badge": "РУ", "badge_en": "Police", "badge_sm_bg": "на МВР", "badge_sm_en": "department",
+        "tel": "029825000", "urgent": False,
+        "name_bg": "Районно управление на МВР",
+        "name_en": "Your local district police department",
+        "desc_bg": "Най-близкото районно управление приема сигнал на място и по телефон. Най-бързият път към полицейска реакция по конкретен случай, включително за побой, заплахи и разпространение на записи от насилие.",
+        "desc_en": "The nearest district department takes a report in person and by phone — the fastest route to a police response on a specific case, including assault, threats and the spreading of recorded violence.",
+        "site": "https://www.mvr.bg/", "site_label": "mvr.bg",
         "email": None,
+        "extra_bg": "централа на МВР <a href=\"tel:029825000\">02 982 50 00</a>",
+        "extra_en": "MVR switchboard <a href=\"tel:029825000\">02 982 50 00</a>",
     },
     {
         "badge": "Онлайн", "badge_en": "Online", "badge_sm_bg": "сигнал", "badge_sm_en": "report",
@@ -615,14 +616,29 @@ HELPLINES = [
         "email": "spasidete@cybercrime.bg",
     },
     {
-        "badge": "ГДБОП", "badge_sm_bg": "сигнал", "badge_sm_en": "report",
-        "tel": "+35929828363", "urgent": False,
-        "name_bg": "Главна дирекция „Борба с организираната престъпност“",
-        "name_en": "General Directorate for Combating Organised Crime (GDBOP)",
-        "desc_bg": "Официален канал за подаване на сигнал директно към ГДБОП. При него анонимността на подателя се гарантира по реда на закона.",
-        "desc_en": "The official channel for submitting a report to GDBOP. The anonymity of the person reporting is guaranteed by law.",
-        "site": "https://gdbop.bg/", "site_label": "gdbop.bg",
+        "badge": "ПРБ", "badge_en": "Prosecution", "badge_sm_bg": "прокуратура", "badge_sm_en": "service",
+        "tel": None, "urgent": False,
+        "name_bg": "Прокуратура на Република България",
+        "name_en": "Prosecutor’s Office of the Republic of Bulgaria",
+        "desc_bg": "Сигнал може да се подаде в районната прокуратура по местоживеене или по местоизвършване на деянието.",
+        "desc_en": "A report can be filed with the district prosecutor’s office where you live or where the act took place.",
+        "site": "https://prb.bg/bg/signals", "site_label": "prb.bg/bg/signals",
         "email": None,
+        "extra_bg": "<a href=\"https://prb.bg/bg/kontakti/ukazatel-na-prokuraturite\" target=\"_blank\" rel=\"noopener\">указател на прокуратурите</a>",
+        "extra_en": "<a href=\"https://prb.bg/bg/kontakti/ukazatel-na-prokuraturite\" target=\"_blank\" rel=\"noopener\">directory of prosecutor’s offices</a>",
+    },
+    {
+        "badge": "АСП", "badge_en": "SAA", "badge_sm_bg": "закрила", "badge_sm_en": "protection",
+        "tel": None, "urgent": False,
+        "name_bg": "Отдели „Закрила на детето“ към Агенцията за социално подпомагане",
+        "name_en": "Child Protection Departments at the Social Assistance Agency",
+        "desc_bg": "Местната социална служба оценява риска за детето и осигурява подкрепа за него и за семейството му.",
+        "desc_en": "The local social service assesses the risk to the child and arranges support for the child and the family.",
+        "site": "https://asp.government.bg/bg/kontakti/teritorialni-strukturi/",
+        "site_label": "asp.government.bg",
+        "email": None,
+        "extra_bg": "териториални структури по области и общини",
+        "extra_en": "local offices by region and municipality",
     },
     {
         "badge": "ДАЗД", "badge_sm_bg": "агенция", "badge_sm_en": "agency",
@@ -633,52 +649,17 @@ HELPLINES = [
         "desc_en": "The state body for child protection. It receives reports about children at risk and coordinates the institutions’ response.",
         "site": "https://sacp.government.bg/", "site_label": "sacp.government.bg",
         "email": "stopech@sacp.government.bg",
-        "extra_bg": "тел. +359 2 933 90 11 · факс +359 2 980 24 15",
-        "extra_en": "tel. +359 2 933 90 11 · fax +359 2 980 24 15",
+        "extra_bg": "тел. <a href=\"tel:+35929339011\">+359 2 933 90 11</a> · факс +359 2 980 24 15",
+        "extra_en": "tel. <a href=\"tel:+35929339011\">+359 2 933 90 11</a> · fax +359 2 980 24 15",
     },
     {
-        "badge": "0876", "badge_sm_bg": "692 280", "badge_sm_en": "692 280",
-        "tel": "+359876692280", "urgent": False,
-        "name_bg": "„Зона ЗаКрила“, УНИЦЕФ България",
-        "name_en": "“Zona ZaKrila” Child Advocacy Centres — UNICEF Bulgaria",
-        "desc_bg": "Денонощен телефон на центровете за подкрепа на деца, пострадали или свидетели на насилие, и на техните семейства.",
-        "desc_en": "A 24-hour line of the centres supporting children who have suffered or witnessed violence, and their families.",
-        "site": "https://www.unicef.org/bulgaria/%D0%B7%D0%BE%D0%BD%D0%B0-%D0%B7%D0%B0%D0%BA%D1%80%D0%B8%D0%BB%D0%B0",
-        "site_label": "unicef.org/bulgaria",
-        "email": None,
-    },
-    {
-        "badge": "0800 1 8676", "badge_sm_bg": "безплатно", "badge_sm_en": "free",
-        "tel": "080018676", "urgent": False,
-        "name_bg": "Гореща линия на фондация „Асоциация Анимус“",
-        "name_en": "Hotline of the Animus Association Foundation",
-        "desc_bg": "Национална гореща телефонна линия за подкрепа и насочване на хора, пострадали от насилие. Обаждането е безплатно.",
-        "desc_en": "The national hotline for support and referral of people affected by violence. The call is free of charge.",
-        "site": "https://animusassociation.org/programi-uslugi/goreshta-linia/",
-        "site_label": "animusassociation.org",
-        "email": None,
-    },
-    {
-        "badge": "НМД", "badge_en": "NNC", "badge_sm_bg": "организация", "badge_sm_en": "NGO",
-        "tel": "+359879570178", "urgent": False,
-        "name_bg": "Национална мрежа за децата",
-        "name_en": "National Network for Children",
-        "desc_bg": "Обединение на граждански организации, работещи с и за деца и семейства. Насочва към подходящата услуга в общността.",
-        "desc_en": "An alliance of civil-society organisations working with and for children and families. It refers people to the right service in their community.",
-        "site": "https://nmd.bg/", "site_label": "nmd.bg",
-        "email": "office@nmd.bg",
-        "extra_bg": "тел. +359 87 957 0178 · +359 2 444 4380",
-        "extra_en": "tel. +359 87 957 0178 · +359 2 444 4380",
-    },
-    {
-        "badge": "Интерпол", "badge_en": "Interpol", "badge_sm_bg": "НЦБ", "badge_sm_en": "NCB",
-        "tel": "+35929824351", "urgent": False,
-        "name_bg": "Национално централно бюро „Интерпол“",
-        "name_en": "Interpol National Central Bureau",
-        "desc_bg": "Сигнали за престъпления от международен мащаб, извършени чрез интернет, както и за сексуален туризъм.",
-        "desc_en": "Reports of international-scale crimes committed via the internet, as well as sex tourism.",
-        "site": "https://www.interpol.int/Who-we-are/Member-countries/Europe/BULGARIA",
-        "site_label": "interpol.int",
+        "badge": "116 111", "badge_sm_bg": "безплатно", "badge_sm_en": "free",
+        "tel": "116111", "urgent": False,
+        "name_bg": "Национална телефонна линия за деца (ДАЗД)",
+        "name_en": "National Child Helpline (SACP)",
+        "desc_bg": "Безплатна и денонощна линия на Държавната агенция за закрила на детето. Деца могат да се обадят сами, анонимно, за всичко, което ги тревожи.",
+        "desc_en": "A free, round-the-clock line run by the State Agency for Child Protection. Children can call on their own, anonymously, about anything that worries them.",
+        "site": "https://116111.bg/", "site_label": "116111.bg",
         "email": None,
     },
 ]
@@ -1025,20 +1006,9 @@ def build_index():
       {h1}
       <div class="btn-row hero__actions">
         <a class="btn btn--lg btn--danger" href="report.html">{cta1}</a>
-        <a class="btn btn--lg btn--ghost" href="bullying.html#types">{cta2}</a>
       </div>
       {sub}
     </div>
-    <aside class="hero__panel">
-      {panelh}
-      <ul>
-        <li><a href="tel:112"><span><span class="lbl">{l112}</span></span><span class="num">112</span></a></li>
-        <li><a href="tel:116111"><span><span class="lbl">{l116}</span></span><span class="num">116 111</span></a></li>
-        <li><a href="https://www.cybercrime.bg/" target="_blank" rel="noopener"><span class="hp-lbl">{hpe1}<span class="lbl">{lcyber}</span></span><span class="num">cybercrime.bg</span></a></li>
-        <li><a href="https://gdbop.bg/" target="_blank" rel="noopener"><span class="hp-lbl">{hpe2}<span class="lbl">{lgdbop}</span></span><span class="num">gdbop.bg</span></a></li>
-        <li><a href="https://www.mvr.bg/" target="_blank" rel="noopener"><span class="hp-lbl">{hpe3}<span class="lbl">{lmvr}</span></span><span class="num">mvr.bg</span></a></li>
-      </ul>
-    </aside>
   </div>
   <div class="wrap">
     <figure class="heroshot">{heroimg}</figure>
@@ -1104,21 +1074,12 @@ def build_index():
             for i, (x, y) in enumerate(zip(C2.PLATFORM_BG, C2.PLATFORM_EN))
         ),
         cta1=bi("Подай сигнал", "File a report"),
-        cta2=bi("Какво е агресия?", "What is aggression?"),
-        panelh=h(2, "Бърза помощ", "Quick help"),
-        l112=bi("Спешен телефон, денонощно", "Emergency number, 24/7"),
-        l116=bi("Линия за деца, безплатна", "Child helpline, free"),
-        hpe1=emblem("cybercrime-gdbop", cls="hp-emblem", w=341, h=420, lazy=False),
-        hpe2=emblem("gdbop-mvr", cls="hp-emblem hp-emblem--round", w=256, h=256, lazy=False),
-        lcyber=bi("Сигнал за незаконно съдържание", "Report illegal content"),
-        lgdbop=bi("Сигнал до ГДБОП", "Report to GDBOP"),
-        hpe3=emblem("mvr", cls="hp-emblem hp-emblem--tall", w=192, h=438, lazy=False),
-        lmvr=bi("Министерство на вътрешните работи", "Ministry of Interior"),
         feye=bi("Трите посоки", "The three directions"),
-        fh=h(2, "Агресията в детския свят", "Aggression in the world of children"),
-        fp=p("Не е само онлайн и не е само в училище. Агресията идва от три посоки и всяка иска различен отговор.",
-             "It is not only online and not only at school. Aggression comes from three directions, and each calls for a different answer.",
-             cls="lede"),
+        fh=h(2, "Агресията в детския свят не е само онлайн и не е само в училище. "
+                "Тя идва от три посоки и всяка иска различен отговор.",
+             "Aggression in the world of children is not only online and not only at school. "
+             "It comes from three directions, and each calls for a different answer."),
+        fp="",
         f1t=bi("Към детето", "Against a child"),
         f1h=h(3, "Когато детето е жертва", "When the child is the victim"),
         f1p=p("Побой, заплахи, изнудване, подигравки, изключване от групата, разпространение на снимки и записи. "
@@ -1138,7 +1099,7 @@ def build_index():
               "Bullying is rarely between two people. Around it there are instigators, assistants and silent witnesses. "
               "It stops when the group stops sustaining it."),
         fnote=bi(
-            "Едно дете често минава и през трите роли. Затова сайтът не дели децата на „лоши“ и „добри“, а говори за поведение, което може да се промени.",
+            "Едно дете често минава и през трите роли. Затова сайтът не разделя децата на „лоши“ и „добри“, а говори за поведение, което може да се промени.",
             "One child often passes through all three roles. That is why this site does not divide children into “bad” and “good”, but speaks about behaviour that can change.",
         ),
         heroimg=pic("agresiya-uchilishte",
@@ -1146,15 +1107,13 @@ def build_index():
                     sizes="(max-width: 1320px) 94vw, 1236px", eager=True),
         pl_eye=bi("Защо е важно", "Why it matters"),
         pl_h=h(2, "Агресията не е детска игра.", "Aggression is not child’s play."),
-        pl_p=p("Удар в междучасието, подигравка в групата, заплаха в съобщение. Агресията в детския свят "
-               "има много лица, както когато детето е жертва, така и когато то самото посяга.",
-               "A blow at break time, mockery in the group chat, a threat in a message. Aggression in the world of "
-               "children has many faces — both when the child is the victim and when the child is the one lashing out.",
+        pl_p=p("Удар в междучасието, подигравка в групата, заплаха чрез съобщение.",
+               "A blow at break time, mockery in the group chat, a threat in a message.",
                cls="lede")
-             + p("Тук ще намерите информация как да разпознаете агресията, как да реагирате и към кого "
-                 "можете да се обърнете веднага.",
-                 "Here you will find how to recognise aggression, how to respond and whom you can turn to "
-                 "straight away."),
+             + p("Агресията в детския свят има много лица – не само когато детето е жертва, но и когато "
+                 "то самото проявява агресивно поведение.",
+                 "Aggression in the world of children has many faces — not only when the child is the victim, "
+                 "but also when the child is the one behaving aggressively."),
         car_label="Снимки от дейностите / Photos from the activities",
         car_prev="Предишна снимка / Previous photo",
         car_next="Следваща снимка / Next photo",
@@ -1226,28 +1185,24 @@ def build_bullying():
     ]
 
     body = pagehead(
-        "Агресия и насилие",
-        "Aggression and violence",
-        "Какво е тормозът, как изглежда онлайн, по какви признаци да го разпознаем и как да реагираме — информация за деца, родители и учители.",
-        "What bullying is, what it looks like online, the signs by which to recognise it and how to respond — information for children, parents and teachers.",
-        "Агресия и насилие", "Aggression and violence",
+        "Агресия, тормоз и насилие",
+        "Aggression, bullying and violence",
+        "", "",
+        "Агресия, тормоз и насилие", "Aggression, bullying and violence",
         photo=pic("ruka-stop",
                   "Вдигната длан, знакът за спиране",
                   sizes="(max-width: 900px) 260px, 300px", eager=True),
     ) + """
 <section class="section section--sky">
   <div class="wrap">
-    <div class="grid grid--2" style="gap:40px;align-items:start">
-      <div>
-        <span class="eyebrow">{e1}</span>
-        {h1}
-        {p1}
-        {p2}
-      </div>
-      <div class="callout">
-        {h2}
-        {p3}
-      </div>
+    <div class="callout">
+      {h2}
+      {p3}
+    </div>
+    <div class="measure" style="margin-top:38px">
+      {h1}
+      {p1}
+      {p2}
     </div>
   </div>
 </section>
@@ -1296,16 +1251,15 @@ def build_bullying():
   </div>
 </section>
 """.format(
-        e1=bi("Определение", "Definition"),
         h1=h(2, "Какво е булинг?", "What is bullying?"),
         p1=p(
             "Булингът (тормозът) е <strong>повтарящо се</strong> поведение, насочено срещу конкретно дете, при което "
-            "има <strong>неравновесие на силите</strong>, заради възраст, физическа сила, положение в групата, "
-            "брой или достъп до информация. Еднократният конфликт между равни не е тормоз; тормозът е модел, който "
+            "има <strong>неравновесие на силите</strong>, заради възраст, физическа сила или положение в групата. "
+            "Еднократният конфликт между равни не е тормоз; тормозът е модел, който "
             "се повтаря и от който детето не може да излезе само.",
             "Bullying is <strong>repeated</strong> behaviour directed at a particular child, in which there is an "
-            "<strong>imbalance of power</strong> — because of age, physical strength, standing in the group, numbers "
-            "or access to information. A one-off conflict between equals is not bullying; bullying is a pattern that "
+            "<strong>imbalance of power</strong> — because of age, physical strength or standing in the group. "
+            "A one-off conflict between equals is not bullying; bullying is a pattern that "
             "repeats and that the child cannot escape alone.",
         ),
         p2=p(
@@ -1314,8 +1268,8 @@ def build_bullying():
             "Online bullying has three features that make it harder to bear: it does not stop at the school gate, "
             "its audience is unlimited, and the trace it leaves remains and can be shared again at any moment.",
         ),
-        e2=bi("Видове", "Types"),
-        h2=h(3, "Агресията е сигнал", "Aggression is a signal"),
+        e2=bi("Насилие", "Violence"),
+        h2=h(2, "Агресията е сигнал", "Aggression is a signal"),
         p3=p(
             "Агресията рядко е самоцел. Тя е сигнал, за проблем, страх, умора, силна емоция или загуба на контрол. "
             "Това важи и за детето, което упражнява тормоз: зад поведението му обикновено стои нещо, което остава "
@@ -1343,7 +1297,7 @@ def build_bullying():
             "and keep secret. It can have serious consequences for physical and mental health, for development, and for "
             "a child’s ability to learn and to build relationships."),
         e3=bi("Разпознаване", "Recognising it"),
-        h4=h(2, "Как да я открием?", "How do we spot it?"),
+        h4=h(2, "Как да разпознаем, че детето е жертва?", "How do we tell that a child is a victim?"),
         p5=p("Децата рядко казват директно. Обикновено първи се променят навиците, сънят и настроението.",
              "Children rarely say it outright. Usually habits, sleep and mood are the first things to change.", cls="lede"),
         signs=ul(signs_bg[:5], signs_en[:5], cls="signs") + ul(signs_bg[5:], signs_en[5:], cls="signs"),
@@ -1353,13 +1307,13 @@ def build_bullying():
         ),
         e4=bi("Отговорност", "Responsibility"),
         h5=h(2, "Нека не бъдем безучастни", "Let us not stand by"),
-        p6=p("Предотвратяването на насилието започва с навременната реакция.",
-             "Preventing violence begins with reacting in time.", cls="lede"),
+        p6=p("Нужна е навременна реакция.",
+             "A timely reaction is what is needed.", cls="lede"),
         p7=p(
             "Всеки възрастен и всяко дете може да помогне, когато разпознае проблема и не остане безучастен. "
-            "Превенцията на насилието над, между и от деца изисква постоянни и съвместни усилия.",
-            "Every adult and every child can help, by recognising the problem and not standing by. Preventing violence "
-            "against, between and by children takes constant and shared effort."),
+            "Превенцията изисква постоянни и съвместни усилия.",
+            "Every adult and every child can help, by recognising the problem and not standing by. "
+            "Prevention takes constant and shared effort."),
         call=ul(
             ["Ако виждаш проблем, не го подминавай.",
              "Ако знаеш, сподели.",
@@ -1375,8 +1329,8 @@ def build_bullying():
 
     page(
         "bullying.html",
-        "Агресия и насилие — СпасиДете.БГ",
-        "Aggression and violence — SpasiDete.BG",
+        "Агресия, тормоз и насилие — СпасиДете.БГ",
+        "Aggression, bullying and violence — SpasiDete.BG",
         "Какво е булинг, какви са видовете тормоз (вербален, социален, физически, онлайн), по какви признаци се разпознава и как да реагират родителите и училището.",
         "What bullying is, the types of bullying (verbal, social, physical, online), the signs that reveal it and how parents and schools should respond.",
         body,
@@ -1386,7 +1340,7 @@ def build_bullying():
 def build_advice():
     kids_bg = [
         "Не приемай обидите, заплахите и физическата агресия като нещо нормално.",
-        "Ако някой те кара да се страхуваш, кажи на възрастен, на когото имаш доверие.",
+        "Ако някой те кара да се страхуваш, сподели на възрастен, на когото имаш доверие.",
         "Не пази тайна, когато някой те наранява или заплашва.",
         "Не отговаряй на агресията с агресия, когато можеш да се отдалечиш и да потърсиш помощ.",
         "При онлайн тормоз не отговаряй на заплахите и запази съобщенията, снимките или други доказателства.",
@@ -1444,8 +1398,7 @@ def build_advice():
     body = pagehead(
         "Съвети",
         "Advice",
-        "Кратки и приложими правила, отделно за децата, за родителите, за учителите и за гражданите.",
-        "Short, usable rules — separately for children, parents, teachers and citizens.",
+        "", "",
         "Съвети", "Advice",
         photo=pic("stop-bullying",
                   "Тетрадка на чин с надпис „Stop bullying“",
@@ -1463,7 +1416,7 @@ def build_advice():
 
       <div class="tabs__panel" id="panel-deca" role="tabpanel" aria-labelledby="tab-deca" tabindex="0">
         <div class="section-head">{h1}{p1}</div>
-        <figure class="figure figure--inline">{img1}<figcaption>{cap1}</figcaption></figure>
+        <figure class="figure figure--inline">{img1}</figure>
         {l1}
       </div>
 
@@ -1489,30 +1442,15 @@ def build_advice():
   </div>
 </section>
 
-<section class="section section--rose">
-  <div class="wrap">
-    <div class="callout callout--red">
-      {hh}
-      {pp}
-      <div class="btn-row" style="margin-top:20px">
-        <a class="btn btn--danger btn--lg" href="tel:112">112</a>
-        <a class="btn btn--ghost btn--lg" href="tel:116111">116 111</a>
-        <a class="btn btn--ghost btn--lg" href="contact.html#linii">{bb}</a>
-      </div>
-    </div>
-  </div>
-</section>
 """.format(
         tl="Съвети по роля / Advice by role",
         t1=bi("Към децата", "For children"),
         t2=bi("Към родителите", "For parents"),
         t3=bi("Към учителите", "For teachers"),
-        h1=h(2, "Превантивни съвети към децата", "Preventive advice for children"),
+        h1=h(2, "Съвети към децата", "Advice for children"),
         p1=p("Помни: имаш право да бъдеш в безопасност.",
              "Remember: you have the right to be safe.", cls="lede"),
         img1=pic("deca-patrulka", "Младежи в патрулен автомобил заедно с полицейски служител", sizes="(max-width: 680px) 90vw, 620px"),
-        cap1=bi("Полицаят е човек, към когото може да се обърнеш, не само униформа.",
-                "The officer is someone you can turn to — not just a uniform."),
         l1=ul(kids_bg, kids_en, cls="advice"),
         h2=h(2, "Съвети към родителите", "Advice for parents"),
         p2=p("Родителят е сред най-важните хора, които могат да разпознаят промяна в поведението на детето.",
@@ -1535,10 +1473,6 @@ def build_advice():
         p3=p("Учителят често е сред първите възрастни, които могат да забележат, че нещо се случва с детето.",
              "A teacher is often among the first adults who can notice that something is happening to a child.", cls="lede"),
         l3=ul(teachers_bg, teachers_en, cls="advice"),
-        hh=h(2, "Ако не сте сигурни, обадете се", "If you are not sure — call"),
-        pp=p("Консултацията е безплатна и не ви задължава с нищо. По-добре е да попитате напразно, отколкото да изчакате.",
-             "The consultation is free and commits you to nothing. It is better to ask needlessly than to wait."),
-        bb=bi("Всички телефони", "All helplines"),
     )
 
     page(
@@ -1547,114 +1481,6 @@ def build_advice():
         "Advice for children, parents, teachers and citizens — SpasiDete.BG",
         "Правила за безопасност в интернет и при тормоз, отделни съвети за децата, за родителите, за учителите и за гражданите, които стават свидетели на насилие.",
         "Online safety and anti-bullying rules — separate advice for children, parents, teachers and citizens who witness violence.",
-        body,
-    )
-
-
-def build_help():
-    local = "".join(
-        '<article class="card">%s%s</article>' % (h(3, b, e), p(db, de))
-        for b, e, db, de in LOCAL_HELP
-    )
-
-    body = pagehead(
-        "Къде и от кого да потърсим помощ",
-        "Where and from whom to seek help",
-        "", "",
-        "Потърси помощ", "Get help",
-    ) + """
-<section class="section section--sky section--tight">
-  <div class="wrap">
-    <div class="callout callout--red">
-      <div class="grid grid--2" style="align-items:center;gap:26px">
-        <div>
-          {h0}
-          {p0}
-        </div>
-        <div class="btn-row">
-          <a class="btn btn--danger btn--lg" href="tel:112">{b112}</a>
-          <a class="btn btn--ghost btn--lg" href="tel:116111">116 111</a>
-          <a class="btn btn--ghost btn--lg" href="report.html#formulyar">{bform}</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section section--tight">
-  <div class="wrap">
-    <div class="section-head">
-      <span class="eyebrow">{e1}</span>
-      {h1}
-      {p1}
-    </div>
-    <div class="grid grid--3" style="gap:16px">
-      <a class="card card--link card--emblem" href="https://www.cybercrime.bg/" target="_blank" rel="noopener">
-        {emb1}
-        <div>{c1h}{c1p}<span class="card__more">cybercrime.bg</span></div>
-      </a>
-      <a class="card card--link card--emblem" href="https://gdbop.bg/" target="_blank" rel="noopener">
-        {emb2}
-        <div>{c2h}{c2p}<span class="card__more">gdbop.bg</span></div>
-      </a>
-      <a class="card card--link card--emblem" href="https://www.mvr.bg/" target="_blank" rel="noopener">
-        {emb3}
-        <div>{c3h}{c3p}<span class="card__more">mvr.bg</span></div>
-      </a>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="mesten">
-  <div class="wrap">
-    <div class="section-head">
-      <span class="eyebrow">{e3}</span>
-      {h3}
-      {p3}
-    </div>
-    <div class="grid grid--2">{local}</div>
-    <figure class="figure figure--wide" style="margin-top:34px">{limg}</figure>
-  </div>
-</section>
-
-""".format(
-        h0=h(2, "Има ли дете в опасност в момента?", "Is a child in danger right now?"),
-        p0=p("Не изчаквайте и не се опитвайте да прецените сами колко е сериозно. Обадете се.",
-             "Do not wait and do not try to judge on your own how serious it is. Call."),
-        b112=bi("Звънни на 112", "Call 112"),
-        bform=bi("Формуляр за сигнал", "Report form"),
-        e1=bi("Онлайн сигнал", "Report online"),
-        h1=h(2, "Подай сигнал в МВР", "Report to the Ministry of Interior"),
-        p1=p("За вредно и незаконно съдържание в българското интернет пространство и за организирана престъпна дейност.",
-             "For harmful and illegal content in the Bulgarian internet space and for organised criminal activity.", cls="lede"),
-        emb1=emblem("cybercrime-gdbop", cls="emblem", w=341, h=420),
-        emb2=emblem("gdbop-mvr", cls="emblem emblem--round", w=256, h=256),
-        emb3=emblem("mvr", cls="emblem emblem--tall", w=192, h=438),
-        c3h=h(3, "МВР, приемна и структури", "Ministry of Interior — reception and structures"),
-        c3p=p("Официалният сайт на Министерството на вътрешните работи: областните дирекции, районните управления, "
-              "детските педагогически стаи и приемната за граждани.",
-              "The official site of the Ministry of Interior: the regional directorates, the district departments, "
-              "the child pedagogical rooms and the citizens\u2019 reception."),
-        c1h=h(3, "Дирекция „Киберпрестъпност“", "Cybercrime Directorate"),
-        c1p=p("Материали със сексуална злоупотреба с деца, склоняване на дете онлайн, изнудване с интимни снимки, заплахи, разпространение на записи от насилие.",
-              "Child sexual abuse material, online grooming, extortion with intimate images, threats, the spreading of recorded violence."),
-        c2h=h(3, "ГДБОП, подай сигнал", "GDBOP — file a report"),
-        c2p=p("Официалният канал на Главна дирекция „Борба с организираната престъпност“. При сигнал, подаден директно през него, анонимността на подателя се гарантира по реда на закона.",
-              "The official channel of the General Directorate for Combating Organised Crime. For a report filed directly through it, the anonymity of the person reporting is guaranteed by law."),
-        e3=bi("По местоживеене", "Locally"),
-        h3=h(2, "Помощ във вашия град и училище", "Help in your town and school"),
-        p3="",
-        local=local,
-        limg=pic("sabitie-bezopasnost", "Открито занятие по безопасност с участието на полицията",
-                 sizes="(max-width: 980px) 92vw, 900px"),
-    )
-
-    page(
-        "help.html",
-        "Къде да потърсим помощ — телефони и институции — СпасиДете.БГ",
-        "Where to seek help — helplines and institutions — SpasiDete.BG",
-        "112, 116 111, ДАЗД, „Зона ЗаКрила“, Анимус, Интерпол, дирекция „Киберпрестъпност“ и ГДБОП, телефони, имейли и връзки за подаване на сигнал.",
-        "112, 116 111, SACP, “Zona ZaKrila”, Animus, Interpol, the Cybercrime Directorate and GDBOP — phone numbers, e-mails and reporting links.",
         body,
     )
 
@@ -1686,32 +1512,23 @@ def build_news():
 
 
 def build_resources():
-    """Страницата „Контакти“: телефонните линии и институциите, които приемат
-    сигнал, плюс контактите на дирекция „Киберпрестъпност“.
+    """Страницата „Помощ и контакти“: телефоните и институциите, които приемат
+    сигнал, и помощта по местоживеене.
 
-    The contact page: the helplines and institutions that take reports, plus the
-    Cybercrime Directorate’s own details."""
+    The "Help and contacts" page: the numbers and institutions that take a
+    report, and the help available locally."""
     lines = "".join(render_helpline(x) for x in HELPLINES)
+    local = "".join(
+        '<article class="card">%s%s</article>' % (h(3, b, e), p(db, de))
+        for b, e, db, de in LOCAL_HELP
+    )
     body = pagehead(
-        "Контакти",
-        "Contact",
-        "Телефоните, институциите и онлайн каналите, които приемат сигнал за дете в риск, и контактите на дирекция „Киберпрестъпност“.",
-        "The helplines, institutions and online channels that take a report about a child at risk, and the Cybercrime Directorate’s own details.",
-        "Контакти", "Contact",
+        "Помощ и контакти",
+        "Help and contacts",
+        "Телефоните и институциите, които приемат сигнал за дете в риск, и помощта, която е най-близо до вас.",
+        "The numbers and institutions that take a report about a child at risk, and the help nearest to you.",
+        "Помощ и контакти", "Help and contacts",
     ) + """
-<section class="section section--tight">
-  <div class="wrap">
-    <div class="callout callout--red">
-      {h0}
-      {p0}
-      <div class="btn-row" style="margin-top:18px">
-        <a class="btn btn--danger btn--lg" href="tel:112">112</a>
-        <a class="btn btn--ghost btn--lg" href="report.html#formulyar">{b0}</a>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section class="section section--rose" id="linii">
   <div class="wrap">
     <div class="section-head">
@@ -1722,71 +1539,33 @@ def build_resources():
   </div>
 </section>
 
-<section class="section section--sky" id="kontakt">
+<section class="section" id="mesten">
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow">{e2}</span>
       {h2}
     </div>
-    <div class="grid grid--2" style="align-items:start">
-      <div class="contactbox">
-        {h3}
-        {p3}
-        <dl>
-          <dt>{l_addr}</dt>
-          <dd>{v_addr}</dd>
-          <dt>{l_tel}</dt>
-          <dd><a href="tel:+35929828363">+359 2 982 83 63</a></dd>
-          <dt>{l_mail}</dt>
-          <dd><a href="mailto:spasidete@cybercrime.bg">spasidete@cybercrime.bg</a></dd>
-        </dl>
-      </div>
-      <div class="card">
-        <div class="emblem-pair">
-          {emb1}
-          {emb2}
-        </div>
-        {h4}
-        {p4}
-        <div class="btn-row" style="margin-top:14px">
-          <a class="btn btn--primary" href="https://www.cybercrime.bg/" target="_blank" rel="noopener">cybercrime.bg</a>
-          <a class="btn btn--ghost" href="https://gdbop.bg/" target="_blank" rel="noopener">gdbop.bg</a>
-        </div>
-      </div>
-    </div>
+    <div class="grid grid--2">{local}</div>
+    <figure class="figure figure--wide" style="margin-top:34px">{limg}</figure>
   </div>
 </section>
 """.format(
-        h0=h(2, "Това не е канал за спешни сигнали", "This is not an emergency channel"),
-        p0=p("Ако дете е в опасност в момента, не пишете писмо, обадете се.",
-             "If a child is in danger right now, do not write — call."),
-        b0=bi("Формуляр за сигнал", "Report form"),
         e1=bi("Телефонни линии", "Helplines"),
         h1=h(2, "Институции и линии за помощ", "Institutions and helplines"),
         lines=lines,
-        e2=bi("Сайтът", "The site"),
-        h2=h(2, "Кой поддържа СпасиДете.БГ", "Who runs SpasiDete.BG"),
-        h3=h(3, "Дирекция „Киберпрестъпност“, ГДБОП", "Cybercrime Directorate, GDBOP"),
-        p3=p("Главна дирекция „Борба с организираната престъпност“, Министерство на вътрешните работи.",
-             "General Directorate for Combating Organised Crime — Ministry of Interior."),
-        l_addr=bi("Адрес", "Address"),
-        v_addr=bi("гр. София 1784, бул. „Цариградско шосе“ № 133А",
-                  "133A Tsarigradsko shose Blvd., Sofia 1784, Bulgaria"),
-        l_tel=bi("Телефон", "Phone"),
-        l_mail=bi("Електронна поща", "E-mail"),
-        emb1=emblem("cybercrime-gdbop", cls="emblem", w=341, h=420),
-        emb2=emblem("gdbop-mvr", cls="emblem emblem--round", w=256, h=256),
-        h4=h(3, "Подаване на сигнал по официален ред", "Filing a report through the official channels"),
-        p4=p("За вредно и незаконно съдържание в интернет и за организирана престъпна дейност.",
-             "For harmful and illegal content online and for organised criminal activity."),
+        e2=bi("По местоживеене", "Locally"),
+        h2=h(2, "Помощ във вашия град и училище", "Help in your town and school"),
+        local=local,
+        limg=pic("sabitie-bezopasnost", "Открито занятие по безопасност с участието на полицията",
+                 sizes="(max-width: 980px) 92vw, 900px"),
     )
 
     page(
         "contact.html",
-        "Контакти — телефони и институции — СпасиДете.БГ",
-        "Contact — helplines and institutions — SpasiDete.BG",
-        "112, 116 111, ДАЗД, „Зона ЗаКрила“, Анимус, Интерпол, дирекция „Киберпрестъпност“ и ГДБОП: телефони, имейли и връзки за подаване на сигнал.",
-        "112, 116 111, SACP, “Zona ZaKrila”, Animus, Interpol, the Cybercrime Directorate and GDBOP — phone numbers, e-mails and reporting links.",
+        "Помощ и контакти — телефони и институции — СпасиДете.БГ",
+        "Help and contacts — helplines and institutions — SpasiDete.BG",
+        "112, районното управление на МВР, дирекция „Киберпрестъпност“, прокуратурата, отделите „Закрила на детето“, ДАЗД и линията 116 111: телефони, имейли и връзки за подаване на сигнал за дете в риск.",
+        "112, the local police department, the Cybercrime Directorate, the prosecution service, the Child Protection Departments, SACP and the 116 111 helpline — phone numbers, e-mails and links for reporting a child at risk.",
         body,
     )
 
@@ -1913,7 +1692,7 @@ def build_about():
         {h5}
         {p7}
         <div class="btn-row" style="margin-top:20px">
-          <a class="btn btn--light" href="contact.html#kontakt">{b1}</a>
+          <a class="btn btn--light" href="contact.html#linii">{b1}</a>
         </div>
       </div>
     </div>
@@ -2090,21 +1869,6 @@ def build_report():
         for bg, en, slug, tel, tl_bg, tl_en, mail, addr in C2.ODMVR
     )
 
-    def _channel(ch):
-        btns = ""
-        if ch.get("links"):
-            btns = '<div class="btn-row" style="margin-top:16px">%s</div>' % "".join(
-                '<a class="btn btn--sm %s" href="%s"%s>%s</a>' % (
-                    "btn--primary" if strong else "btn--ghost",
-                    href,
-                    ' target="_blank" rel="noopener"' if href.startswith("http") else "",
-                    bi(lbg, len_))
-                for lbg, len_, href, strong in ch["links"])
-        return '<article class="card">%s%s%s</article>' % (
-            h(3, ch["bg"], ch["en"]), p(ch["desc_bg"], ch["desc_en"]), btns)
-
-    others = "".join(_channel(ch) for ch in C2.OTHER_CHANNELS)
-
     turnstile = ""
     if TURNSTILE_SITEKEY:
         turnstile = ('<div class="field"><div class="cf-turnstile" data-sitekey="%s" '
@@ -2115,8 +1879,8 @@ def build_report():
         "Подай сигнал",
         "File a report",
         "Опишете всички факти и обстоятелства, станали Ви известни, около случая. Формулярът подготвя писмо до "
-        "дежурната част на областната дирекция на МВР, която отговаря за мястото на случилото се, а при случай "
-        "на тормоз в интернет — до дирекция „Киберпрестъпност“, ГДБОП.",
+        "дежурната част на съответната областна дирекция на МВР, която отговаря за мястото на случилото се, "
+        "а при случай на тормоз в интернет — до дирекция „Киберпрестъпност“, ГДБОП.",
         "Describe every fact and circumstance about the case that is known to you. The form prepares a letter to "
         "the duty unit of the regional directorate of the Ministry of Interior responsible for the place where it "
         "happened, or, in a case of bullying online, to the Cybercrime Directorate at GDBOP.",
@@ -2327,17 +2091,6 @@ def build_report():
   </div>
 </section>
 
-<section class="section section--azure">
-  <div class="wrap">
-    <div class="section-head">
-      <span class="eyebrow">{e2}</span>
-      {h2b}
-      {p2b}
-    </div>
-    <div class="grid grid--pair">{others}</div>
-  </div>
-</section>
-
 <section class="section">
   <div class="wrap">
     <div class="section-head">
@@ -2355,8 +2108,8 @@ def build_report():
 </section>
 """.format(
         h0=h(2, "Има ли дете в опасност в момента?", "Is a child in danger right now?"),
-        p0=p("Не изчаквайте и не попълвайте формуляр. Обадете се веднага.",
-             "Do not wait and do not fill in a form. Call at once."),
+        p0=p("Обадете се веднага на <a href=\"tel:112\">тел. 112</a>.",
+             "Call <a href=\"tel:112\">112</a> at once."),
         b112=bi("Звънни на 112", "Call 112"),
         endpoint=REPORT_ENDPOINT,
         nojs=bi(
@@ -2463,12 +2216,6 @@ def build_report():
                      "Keep the reference number. If you have questions, call the directorate or 116 111."),
         b_copy=bi("Копирай сигнала", "Copy the report"),
         b_help=bi("Телефони за помощ", "Helplines"),
-        e2=bi("Други възможности", "Other options"),
-        h2b=h(2, "Сигнал може да подадете и тук", "You can also report here"),
-        p2b=p("Формулярът не е единственият път. Всеки от тези канали приема сигнал за дете в риск.",
-              "The form is not the only route. Each of these channels accepts a report about a child at risk.",
-              cls="lede"),
-        others=others,
         e3=bi("Справочник", "Directory"),
         h3b=h(2, "Областните дирекции на МВР", "The regional directorates"),
         th1=bi("Област", "Region"),
@@ -2597,7 +2344,7 @@ def build_404():
     {p1}
     <div class="btn-row" style="justify-content:center;margin-top:26px">
       <a class="btn btn--primary btn--lg" href="index.html">{b1}</a>
-      <a class="btn btn--ghost btn--lg" href="help.html">{b2}</a>
+      <a class="btn btn--ghost btn--lg" href="contact.html">{b2}</a>
     </div>
   </div>
 </section>
@@ -2638,7 +2385,6 @@ def main():
     build_index()
     build_bullying()
     build_advice()
-    build_help()
     build_news()
     build_resources()
     build_about()

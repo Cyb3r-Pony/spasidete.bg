@@ -81,42 +81,6 @@ FALLBACK_EMAIL = "priemna@mvr.bg"
 #  Други канали за сигнал / other reporting channels
 # ==========================================================================
 
-OTHER_CHANNELS = [
-    {
-        "bg": "Районно управление на МВР",
-        "en": "Local district police departments",
-        "desc_bg": "Най-близкото районно управление приема сигнал на място и по телефон.",
-        "desc_en": "The nearest district department takes a report in person and by phone.",
-        "links": [("Централа на МВР, 02 982 50 00", "MVR switchboard, 02 982 50 00", "tel:029825000", True)],
-    },
-    {
-        "bg": "Прокуратура на Република България",
-        "en": "Prosecutor’s Office of the Republic of Bulgaria",
-        "desc_bg": "Сигнал може да се подаде в районната прокуратура по местоживеене или по местоизвършване на деянието.",
-        "desc_en": "A report can be filed with the district prosecutor’s office where you live or where the act took place.",
-        "links": [
-            ("Формуляр за сигнал", "Report form", "https://prb.bg/bg/signals", True),
-            ("Указател на прокуратурите", "Directory of prosecutor’s offices",
-             "https://prb.bg/bg/kontakti/ukazatel-na-prokuraturite", False),
-        ],
-    },
-    {
-        "bg": "Отдели „Закрила на детето“ към Агенцията за социално подпомагане",
-        "en": "Child Protection Departments at the Social Assistance Agency",
-        "desc_bg": "Местната социална служба оценява риска за детето и осигурява подкрепа за него и за семейството му.",
-        "desc_en": "The local social service assesses the risk to the child and arranges support for the child and the family.",
-        "links": [("Териториални структури на АСП", "Local offices of the Social Assistance Agency",
-                   "https://asp.government.bg/bg/kontakti/teritorialni-strukturi/", True)],
-    },
-    {
-        "bg": "Национална система 112",
-        "en": "112 — national emergency number",
-        "desc_bg": "При непосредствена опасност за живота или здравето на дете. Денонощно, безплатно, от всеки телефон.",
-        "desc_en": "When a child’s life or health is in immediate danger. Round the clock, free, from any phone.",
-        "links": [("Обади се на 112", "Call 112", "tel:112", True)],
-    },
-]
-
 # ==========================================================================
 #  Съвети към гражданите / advice for citizens
 # ==========================================================================
@@ -133,18 +97,18 @@ CITIZENS_INTRO_EN = (
 )
 
 CITIZENS_BG = [
-    "<strong>Не снимай, а помогни.</strong> Вместо да извадиш телефона за Facebook, Instagram или TikTok, използвай го, за да набереш 112 или 116 111. Ако ситуацията не е физически опасна, просто застани близо до тормозеното дете, присъствието на възрастен често е достатъчно агресорите да се оттеглят.",
-    "<strong>Разсей ситуацията.</strong> Намеси се с добронамерен тон. Приближи се и попитай силно: „Здравейте, нещо сериозно ли става тук? Имате ли нужда от полиция?“ Или се обърни към детето: „Здравей, ела с мен до касата за малко.“",
+    "<strong>Не снимай, а помогни.</strong> Вместо да извадиш телефона за Facebook, Instagram или TikTok, използвай го, за да набереш 112. Ако ситуацията не е физически опасна, просто застани близо до тормозеното дете, присъствието на възрастен често е достатъчно агресорите да се оттеглят.",
+    "<strong>Разсей ситуацията.</strong> Намеси се с добронамерен тон. Приближи се и попитай силно: „Здравейте, какво става тук? Имате ли нужда от помощ?“ Или се обърни към детето, например: „Здравей, ела с мен до касата за малко.“",
     "<strong>Ангажирай още хора.</strong> В градския транспорт, кажи на шофьора. В мола, на охраната. На улицата, извикай силно към другите минувачи, за да не си сам.",
-    "<strong>Не се излагай на опасност.</strong> Ако ситуацията е физически опасна, не влизай в нея. Обади се на 112 и остани наблизо като свидетел.",
-    "<strong>Опиши фактите, когато подаваш сигнал.</strong> Място, час, колко са участниците, как изглеждат, в каква посока са тръгнали. Всяка подробност помага.",
+    "<strong>Не се излагай на опасност.</strong> Ако ситуацията е физически опасна, сигнализирай веднага на тел. 112 и остани на безопасно място, като свидетел.",
+    "<strong>Опиши фактите, когато подаваш сигнал.</strong> Място, час, колко са участниците, как изглеждат, в каква посока са тръгнали. Всяка подробност помага. При необходимост ще бъдете потърсен от полицейски служител, за изясняване на случая.",
 ]
 CITIZENS_EN = [
-    "<strong>Don’t film — help.</strong> Instead of taking out your phone for Facebook, Instagram or TikTok, use it to dial 112 or 116 111. If the situation is not physically dangerous, simply stand close to the child being bullied — an adult’s presence is often enough for the aggressors to back off.",
-    "<strong>Defuse the situation.</strong> Step in with a friendly tone. Come closer and ask clearly: “Hello, is something serious going on here? Do you need the police?” Or turn to the child: “Hi, come with me to the checkout for a moment.”",
+    "<strong>Don’t film — help.</strong> Instead of taking out your phone for Facebook, Instagram or TikTok, use it to dial 112. If the situation is not physically dangerous, simply stand close to the child being bullied — an adult’s presence is often enough for the aggressors to back off.",
+    "<strong>Defuse the situation.</strong> Step in with a friendly tone. Come closer and ask clearly: “Hello, what is going on here? Do you need help?” Or turn to the child — for example: “Hi, come with me to the checkout for a moment.”",
     "<strong>Bring in other people.</strong> On public transport, tell the driver. In a mall, tell security. On the street, call out to other passers-by so that you are not alone.",
-    "<strong>Do not put yourself in danger.</strong> If the situation is physically dangerous, do not enter it. Call 112 and stay nearby as a witness.",
-    "<strong>Describe the facts when you report.</strong> Place, time, how many people are involved, what they look like, which way they went. Every detail helps.",
+    "<strong>Do not put yourself in danger.</strong> If the situation is physically dangerous, call 112 at once and stay somewhere safe, as a witness.",
+    "<strong>Describe the facts when you report.</strong> Place, time, how many people are involved, what they look like, which way they went. Every detail helps. If need be, a police officer will contact you to clarify the case.",
 ]
 
 CITIZENS_CLOSING_BG = (
@@ -180,8 +144,8 @@ CASE_TYPES = [
      "Заплахи за живота и здравето, въвличане в група, която подтиква към насилие, към самонараняване или към престъпление.",
      "Threats to life and health, drawing a child into a group that pushes towards violence, self-harm or crime."),
     ("other",      "Друго / не съм сигурен", "Other / not sure",           "chat",   "region",
-     "Случаят не се вписва в предишните или не сте сигурни как да го определите. Опишете го с ваши думи.",
-     "The case does not fit the ones above, or you are not sure how to describe it. Tell it in your own words."),
+     "Случаят е различен от гореизброените. Опишете го с ваши думи.",
+     "The case is different from those listed above. Tell it in your own words."),
 ]
 
 # Връзката на подателя със случая / the reporter's relation to the case
@@ -380,9 +344,11 @@ PLATFORM_VIDEO = {
 
 PLATFORM_BG = [
     "„Спаси дете“ е информационна платформа, насочена към превенция и противодействие на престъпления, свързани с насилие и агресия от и към деца.",
-    "Сайтът има за цел да предостави полезна и достъпна информация за деца, родители и учители за разпознаването на рискови ситуации, както и възможност за лесно и бързо подаване на сигнали за престъпления срещу или от деца, която да достигне бързо и адекватно до съответната областна дирекция на МВР и до компетентните институции на всички нива в страната.",
+    "Сайтът има за цел да предостави полезна и достъпна информация на деца, родителите и учители как да разпознават рисково поведение и рискови ситуации.",
+    "Тук можете лесно да подадете сигнал за престъпления срещу или от деца, която да достигне бързо до компетентните институции в страната.",
 ]
 PLATFORM_EN = [
     "“Save a child” is an information platform for preventing and countering crimes involving violence and aggression by and against children.",
-    "The site sets out to give children, parents and teachers useful and accessible information for recognising situations of risk, together with a straightforward and fast way of reporting crimes against or by children, so that the report reaches the relevant regional directorate of the Ministry of Interior and the competent institutions at every level in the country quickly and appropriately.",
+    "The site sets out to give children, parents and teachers useful and accessible information on how to recognise risky behaviour and situations of risk.",
+    "Here you can easily file a report about crimes against or by children, one that reaches the competent institutions in the country quickly.",
 ]

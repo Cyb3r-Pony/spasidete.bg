@@ -224,9 +224,6 @@ html[data-lang="en"] [lang="bg"] { display: none !important; }
 .grid { display: grid; gap: 20px; }
 .grid--2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 .grid--3 { grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); }
-/* Две на ред, без значение колко са / two per row, however many there are */
-.grid--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 680px) { .grid--pair { grid-template-columns: 1fr; } }
 /* Петте вида насилие изглеждат по-добре на три колони, отколкото на 4 + 1.
    The five types of violence sit better on three columns than on 4 + 1. */
 @media (min-width: 1000px) { #types .grid--3 { grid-template-columns: repeat(3, 1fr); } }
@@ -426,43 +423,12 @@ html[data-lang="en"] [lang="bg"] { display: none !important; }
 .hero { background: var(--bg); border-bottom: 1px solid var(--line-soft); }
 .hero__inner {
   padding-block: clamp(3.2rem, 2rem + 5.5vw, 6.5rem);
-  display: grid; grid-template-columns: 1.25fr .75fr; gap: 56px; align-items: center;
 }
 .hero h1 { margin-bottom: .4em; max-width: 17ch; }
 .hero p { color: var(--ink-2); font-size: clamp(1.05rem, .98rem + .45vw, 1.3rem); line-height: 1.48; max-width: 48ch; }
 .hero .eyebrow { color: var(--ink-3); }
-.hero__actions { margin-top: 2.2rem; }
+.hero__actions { margin-top: 2.2rem; margin-bottom: 1.9rem; }
 
-/* Панелът е за спешната помощ, затова носи червения тон на сайта.
-   The panel is for emergency help, so it carries the site's red tone. */
-.hero__panel {
-  background: var(--rose);
-  border-radius: var(--r-lg);
-  padding: 8px 22px 12px;
-  --line-soft: var(--rose-line);
-}
-.hero__panel h2 {
-  font-size: .78rem; font-weight: 600; letter-spacing: .02em;
-  color: var(--rose-ink); margin: 16px 0 4px;
-}
-.hero__panel ul { list-style: none; padding: 0; margin: 0; }
-.hero__panel li + li { border-top: 1px solid var(--line-soft); }
-.hero__panel a {
-  display: flex; align-items: center; justify-content: space-between; gap: 14px;
-  padding: 13px 0; color: var(--ink); text-decoration: none !important;
-}
-.hero__panel a:hover .num { color: var(--blue-dark); }
-.hero__panel .num { font-size: 1.04rem; font-weight: 600; color: var(--blue); white-space: nowrap; letter-spacing: -.02em; }
-.hero__panel .lbl { font-size: .87rem; color: var(--ink-2); }
-.hero__panel .hp-lbl { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
-.hp-emblem { width: auto; height: 22px; flex: none; }
-.hp-emblem--round { height: 21px; }
-/* Гербът на МВР е висок и тесен, затова му трябва повече височина,
-   за да изглежда наравно с останалите емблеми.
-   The Ministry's emblem is tall and narrow, so it needs more height to
-   look the same size as the others. */
-.hp-emblem--tall { height: 30px; }
-.emblem--tall { height: 78px; }
 .emblem-pair .emblem--tall { height: 60px; }
 
 /* ---------- 9. Page header ---------- */
@@ -829,7 +795,6 @@ html[data-lang="en"] [lang="bg"] { display: none !important; }
 }
 
 @media (max-width: 960px) {
-  .hero__inner { grid-template-columns: 1fr; gap: 36px; }
   .hero h1 { max-width: 20ch; }
   .helpline { grid-template-columns: 1fr; gap: 10px; }
   .helpline__badge { grid-row: auto; justify-self: start; min-width: 96px; }
@@ -855,7 +820,7 @@ html[data-lang="en"] [lang="bg"] { display: none !important; }
 }
 
 @media print {
-  .nav, .urgent, .totop, .navtoggle, .hero__panel { display: none !important; }
+  .nav, .urgent, .totop, .navtoggle { display: none !important; }
   body { font-size: 11pt; color: #000; }
   .card, .newscard, .helpline { border: 0; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; color: #555; }
