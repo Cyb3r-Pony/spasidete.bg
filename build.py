@@ -2020,7 +2020,6 @@ def build_report():
 
           <fieldset class="field fieldset">
             <legend>{lg_files}</legend>
-            <div class="callout callout--amber" style="margin:0 0 16px;padding:14px 16px">{warn_files}</div>
 
             <div class="drop" id="drop">
               <input type="file" id="f-files" name="files"
@@ -2031,6 +2030,7 @@ def build_report():
                 <span class="drop__text"><strong>{l_pick}</strong><span class="hint">{l_drop}</span></span>
               </label>
             </div>
+            <p class="hint" style="margin-top:12px">{warn_files}</p>
             <ul class="shots" id="shots"></ul>
             <p class="hint" id="shots-note"></p>
 
@@ -2177,12 +2177,10 @@ def build_report():
         ic_plus=ICON["plus"],
         lg_files=bi("Снимки и видео към сигнала", "Images and video with the report"),
         warn_files=bi(
-            "<strong>Не качвайте снимки или видео на тялото или на нараняванията на дете, нито интимни изображения.</strong> "
-            "Такива материали се предават лично на разследващия служител, не по електронна поща. "
-            "Ако разполагате с тях, запазете ги и го посочете в описанието.",
-            "<strong>Do not upload photographs of a child\u2019s body or injuries, or intimate images.</strong> "
-            "Such material is handed to the investigating officer in person, not sent by e-mail. If you have any, "
-            "keep it safe and say so in the description."),
+            "Моля, запазете всички прикачени файлове в оригинал, с цел последващото им предаване "
+            "на правоохранителните органи.",
+            "Please keep every attached file in its original form, so that it can later be handed over "
+            "to the law-enforcement authorities."),
         l_pick=bi("Изберете файлове", "Choose files"),
         l_drop=bi("или ги пуснете тук · до 5 снимки и 2 видеа (общо до 10 MB)",
                   "or drop them here · up to 5 images and 2 videos (10 MB in total)"),
