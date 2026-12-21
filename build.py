@@ -595,16 +595,21 @@ HELPLINES = [
         "email": None,
     },
     {
-        "badge": "РУ", "badge_en": "Police", "badge_sm_bg": "на МВР", "badge_sm_en": "department",
+        "badge": "РУ", "badge_en": "Police", "badge_sm_bg": "и ОДМВР", "badge_sm_en": "and regional",
         "tel": "029825000", "urgent": False,
-        "name_bg": "Районно управление на МВР",
-        "name_en": "Your local district police department",
-        "desc_bg": "Най-близкото районно управление приема сигнал на място и по телефон. Най-бързият път към полицейска реакция по конкретен случай, включително за побой, заплахи и разпространение на записи от насилие.",
-        "desc_en": "The nearest district department takes a report in person and by phone — the fastest route to a police response on a specific case, including assault, threats and the spreading of recorded violence.",
+        "name_bg": "Районни и областни управления на МВР",
+        "name_en": "District and regional police of the Ministry of Interior",
+        "desc_bg": "Най-близкото районно управление приема сигнал на място и по телефон. Най-бързият път към полицейска реакция по конкретен случай, включително за побой, заплахи и разпространение на записи от насилие. "
+                   "Всяко районно управление е част от областната дирекция по местоживеене, а дежурните телефони и пощите на всички ОДМВР са в справочника.",
+        "desc_en": "The nearest district department takes a report in person and by phone — the fastest route to a police response on a specific case, including assault, threats and the spreading of recorded violence. "
+                   "Every district department belongs to the regional directorate for the place where you live; the duty numbers and e-mail addresses of all of them are in the directory.",
         "site": "https://www.mvr.bg/", "site_label": "mvr.bg",
         "email": None,
         "extra_bg": "централа на МВР <a href=\"tel:029825000\">02 982 50 00</a>",
         "extra_en": "MVR switchboard <a href=\"tel:029825000\">02 982 50 00</a>",
+        "more_href": "directory.html",
+        "more_bg": "Справочник на ОДМВР",
+        "more_en": "Directory of directorates",
     },
     {
         "badge": "Онлайн", "badge_en": "Online", "badge_sm_bg": "сигнал", "badge_sm_en": "report",
@@ -889,7 +894,7 @@ def render_helpline(item):
     {desc}
   </div>
   <div class="helpline__meta">{meta}</div>
-  <div class="helpline__go"><a class="btn btn--ghost btn--sm" href="{site}" target="_blank" rel="noopener">{go}</a></div>
+  <div class="helpline__go"><a class="btn btn--ghost btn--sm" href="{site}" target="_blank" rel="noopener">{go}</a>{more}</div>
 </article>""".format(
         urg=" helpline--urgent" if item["urgent"] else "",
         badge=tel,
@@ -898,6 +903,9 @@ def render_helpline(item):
         meta="".join("<span>%s</span>" % m for m in meta),
         site=item["site"],
         go=bi("Към сайта", "Visit site"),
+        more=('<a class="btn btn--primary btn--sm" href="%s">%s</a>'
+              % (item["more_href"], bi(item["more_bg"], item["more_en"])))
+             if item.get("more_href") else "",
     )
 
 
@@ -1798,6 +1806,31 @@ def build_about():
 
 # ==========================================================================
 
+def odmvr_rows():
+    """Редовете на справочника с областните дирекции.
+    The rows of the directory of regional directorates."""
+    return "".join(
+        """<tr>
+  <th scope="row">{bg}</th>
+  <td data-l="{dl_tel}">{tel}</td>
+  <td data-l="{dl_mail}">{mail}</td>
+  <td class="t-addr" data-l="{dl_addr}">{addr}</td>
+</tr>""".format(
+            bg=bi(bg, en),
+            tel=('<a href="tel:%s">%s</a><small>%s</small>' % (tel.replace(" ", ""), nbtel(tel), bi(tl_bg, tl_en)))
+                if tel else ('<a href="tel:112">112</a><small>%s</small>'
+                             % bi("дирекцията не публикува телефон",
+                                  "the directorate publishes no number")),
+            mail=('<a href="mailto:%s">%s</a>' % (mail, mail)) if mail else
+                 ('<a href="mailto:%s">%s</a><small>%s</small>'
+                  % (C2.FALLBACK_EMAIL, C2.FALLBACK_EMAIL,
+                     bi("приемната на МВР", "the Ministry’s reception"))),
+            addr=esc(addr),
+            dl_tel="Телефон", dl_mail="Електронна поща", dl_addr="Адрес")
+        for bg, en, slug, tel, tl_bg, tl_en, mail, addr in C2.ODMVR
+    )
+
+
 def build_report():
     """Страница „Подай сигнал“: формуляр в три стъпки.
     The report page: a three-step form."""
@@ -1853,26 +1886,6 @@ def build_report():
         'data-addr="" data-tlbg="" data-tlen="">Не съм сигурен</option>' % C2.FALLBACK_EMAIL)
     options = "\n            ".join(opts)
 
-    rows = "".join(
-        """<tr>
-  <th scope="row">{bg}</th>
-  <td data-l="{dl_tel}">{tel}</td>
-  <td data-l="{dl_mail}">{mail}</td>
-  <td class="t-addr" data-l="{dl_addr}">{addr}</td>
-</tr>""".format(
-            bg=bi(bg, en),
-            tel=('<a href="tel:%s">%s</a><small>%s</small>' % (tel.replace(" ", ""), nbtel(tel), bi(tl_bg, tl_en)))
-                if tel else ('<a href="tel:112">112</a><small>%s</small>'
-                             % bi("дирекцията не публикува телефон",
-                                  "the directorate publishes no number")),
-            mail=('<a href="mailto:%s">%s</a>' % (mail, mail)) if mail else
-                 ('<a href="mailto:%s">%s</a><small>%s</small>'
-                  % (C2.FALLBACK_EMAIL, C2.FALLBACK_EMAIL,
-                     bi("приемната на МВР", "the Ministry’s reception"))),
-            addr=esc(addr),
-            dl_tel="Телефон", dl_mail="Електронна поща", dl_addr="Адрес")
-        for bg, en, slug, tel, tl_bg, tl_en, mail, addr in C2.ODMVR
-    )
 
     turnstile = ""
     if TURNSTILE_SITEKEY:
@@ -2104,21 +2117,6 @@ def build_report():
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <span class="eyebrow">{e3}</span>
-      {h3b}
-    </div>
-    <div class="tablewrap" id="spravochnik">
-      <table class="dirtable">
-        <thead><tr><th scope="col">{th1}</th><th scope="col">{th2}</th><th scope="col">{th3}</th><th scope="col">{th4}</th></tr></thead>
-        <tbody>{rows}</tbody>
-      </table>
-    </div>
-    <p class="note">{note_src}</p>
-  </div>
-</section>
 """.format(
         h0=h(2, "Има ли дете в опасност в момента?", "Is a child in danger right now?"),
         p0=p("Обадете се веднага на <a href=\"tel:112\">тел. 112</a>.",
@@ -2128,12 +2126,12 @@ def build_report():
         nojs=bi(
             "<strong>В браузъра ви не работи JavaScript.</strong> Формулярът по-долу може да се чете, но не може "
             "да изпрати сигнала. Напишете писмо направо до дирекцията по областта, в която се е случило: адресите са "
-            "в <a href=\"#spravochnik\">справочника в края на страницата</a>. При случай в интернет пишете на "
+            "в <a href=\"directory.html\">справочника на дирекциите</a>. При случай в интернет пишете на "
             "<a href=\"mailto:gdbop@mvr.bg\">gdbop@mvr.bg</a>. "
             "<strong>Ако дете е в непосредствена опасност, обадете се на 112.</strong>",
             "<strong>JavaScript is turned off in your browser.</strong> The form below can be read but cannot send the "
             "report. Write directly to the directorate for the region where it happened: the addresses are in the "
-            "<a href=\"#spravochnik\">directory at the end of this page</a>. For an online case, write to "
+            "<a href=\"directory.html\">directory of the directorates</a>. For an online case, write to "
             "<a href=\"mailto:gdbop@mvr.bg\">gdbop@mvr.bg</a>. "
             "<strong>If a child is in immediate danger, call 112.</strong>"),
         s1=bi("Ситуацията", "The situation"),
@@ -2228,22 +2226,6 @@ def build_report():
                      "Keep the reference number. If you have questions, call the directorate or 116 111."),
         b_copy=bi("Копирай сигнала", "Copy the report"),
         b_help=bi("Телефони за помощ", "Helplines"),
-        e3=bi("Справочник", "Directory"),
-        h3b=h(2, "Областните дирекции на МВР", "The regional directorates"),
-        th1=bi("Област", "Region"),
-        th2=bi("Телефон", "Phone"),
-        th3=bi("Електронна поща", "E-mail"),
-        th4=bi("Адрес", "Address"),
-        rows=rows,
-        note_src=bi(
-            "Контактите са публикувани на сайтовете на областните дирекции на "
-            "<a href=\"https://www.mvr.bg/\" target=\"_blank\" rel=\"noopener\">www.mvr.bg</a>. "
-            "Там, където дирекцията не публикува обща електронна поща, формулярът използва приемната на МВР: "
-            "<a href=\"mailto:priemna@mvr.bg\">priemna@mvr.bg</a>.",
-            "The contacts are published on the regional directorates\u2019 pages at "
-            "<a href=\"https://www.mvr.bg/\" target=\"_blank\" rel=\"noopener\">www.mvr.bg</a>. "
-            "Where a directorate publishes no general e-mail address, the form uses the Ministry\u2019s public reception: "
-            "<a href=\"mailto:priemna@mvr.bg\">priemna@mvr.bg</a>."),
     )
 
     page(
@@ -2254,6 +2236,66 @@ def build_report():
         "A three-step form for reporting violence or aggression against a child. The report goes to the duty unit of the relevant regional directorate or to the Cybercrime Directorate, plus a directory of all regional directorates.",
         body,
         head_extra=(TURNSTILE_SCRIPT if TURNSTILE_SITEKEY else ""),
+    )
+
+
+def build_directory():
+    """Справочникът с областните дирекции: отделна страница, до която се стига
+    от раздела „Помощ и контакти“.
+
+    The directory of regional directorates: a page of its own, reached from the
+    "Help and contacts" section."""
+    body = pagehead(
+        "Районни и областни управления на МВР",
+        "District and regional police of the Ministry of Interior",
+        "Дежурните телефони, електронните пощи и адресите на всички областни дирекции на МВР. "
+        "Районните управления са част от областната дирекция по местоживеене и приемат сигнал на място и по телефон.",
+        "The duty numbers, e-mail addresses and postal addresses of every regional directorate of the Ministry of "
+        "Interior. A district department belongs to the regional directorate for the place where you live and takes "
+        "a report in person and by phone.",
+        "Справочник", "Directory",
+    ) + """
+<section class="section">
+  <div class="wrap">
+    <div class="tablewrap" id="spravochnik">
+      <table class="dirtable">
+        <thead><tr><th scope="col">{th1}</th><th scope="col">{th2}</th><th scope="col">{th3}</th><th scope="col">{th4}</th></tr></thead>
+        <tbody>{rows}</tbody>
+      </table>
+    </div>
+    <p class="note">{note_src}</p>
+    <div class="btn-row" style="margin-top:30px">
+      <a class="btn btn--danger btn--lg" href="report.html">{b1}</a>
+      <a class="btn btn--ghost btn--lg" href="contact.html#linii">{b2}</a>
+    </div>
+  </div>
+</section>
+""".format(
+        th1=bi("Област", "Region"),
+        th2=bi("Телефон", "Phone"),
+        th3=bi("Електронна поща", "E-mail"),
+        th4=bi("Адрес", "Address"),
+        rows=odmvr_rows(),
+        note_src=bi(
+            "Контактите са публикувани на сайтовете на областните дирекции на "
+            "<a href=\"https://www.mvr.bg/\" target=\"_blank\" rel=\"noopener\">www.mvr.bg</a>. "
+            "Там, където дирекцията не публикува обща електронна поща, формулярът използва приемната на МВР: "
+            "<a href=\"mailto:priemna@mvr.bg\">priemna@mvr.bg</a>.",
+            "The contacts are published on the regional directorates\u2019 pages at "
+            "<a href=\"https://www.mvr.bg/\" target=\"_blank\" rel=\"noopener\">www.mvr.bg</a>. "
+            "Where a directorate publishes no general e-mail address, the form uses the Ministry\u2019s public reception: "
+            "<a href=\"mailto:priemna@mvr.bg\">priemna@mvr.bg</a>."),
+        b1=bi("Подай сигнал", "File a report"),
+        b2=bi("Всички телефони за помощ", "All helplines"),
+    )
+
+    page(
+        "directory.html",
+        "Справочник на областните дирекции на МВР — СпасиДете.БГ",
+        "Directory of the regional directorates — SpasiDete.BG",
+        "Телефони, електронни пощи и адреси на всички областни дирекции на МВР, към които тръгва сигналът от формуляра на СпасиДете.БГ.",
+        "Phone numbers, e-mail addresses and postal addresses of every regional directorate of the Bulgarian Ministry of Interior, where a report from the SpasiDete.BG form is sent.",
+        body,
     )
 
 
@@ -2374,7 +2416,7 @@ def build_404():
 
 def build_extras():
     base = SITE_BASE
-    urls = ["index.html"] + [f for f, _, _ in NAV] + ["report.html"]
+    urls = ["index.html"] + [f for f, _, _ in NAV] + ["report.html", "directory.html"]
     items = "".join(
         '  <url><loc>%s%s</loc><changefreq>monthly</changefreq><priority>%s</priority></url>\n'
         % (base, "" if u == "index.html" else u, "1.0" if u == "index.html" else "0.7")
@@ -2401,6 +2443,7 @@ def main():
     build_resources()
     build_about()
     build_report()
+    build_directory()
     build_campaigns()
     build_404()
     build_extras()

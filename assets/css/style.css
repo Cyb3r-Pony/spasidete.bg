@@ -613,7 +613,11 @@ html[data-lang="en"] [lang="bg"] { display: none !important; }
 .helpline__body h3 { font-size: 1.02rem; margin-bottom: .18em; }
 .helpline__body p { margin: 0; font-size: .92rem; color: var(--ink-2); line-height: 1.5; }
 .helpline__meta { grid-column: 2; font-size: .85rem; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; }
-.helpline__go { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+.helpline__go {
+  grid-column: 3; grid-row: 1 / span 2; align-self: center;
+  display: flex; flex-direction: column; gap: 8px; align-items: stretch;
+}
+.helpline__go .btn { justify-content: center; white-space: nowrap; }
 
 /* ---------- 18. Новини / news ---------- */
 .newscard { padding: 34px 0; border-top: 1px solid var(--line-soft); }
