@@ -1,178 +1,46 @@
 <!DOCTYPE html>
-<html lang="bg" data-lang="bg">
+<html lang="bg">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title data-title-bg="Съвети за деца, родители, учители и граждани — СпасиДете.БГ" data-title-en="Advice for children, parents, teachers and citizens — SpasiDete.BG">Съвети за деца, родители, учители и граждани — СпасиДете.БГ</title>
-<meta name="description" data-desc-bg="Правила за безопасност в интернет и при тормоз, отделни съвети за децата, за родителите, за учителите и за гражданите, които стават свидетели на насилие." data-desc-en="Online safety and anti-bullying rules — separate advice for children, parents, teachers and citizens who witness violence." content="Правила за безопасност в интернет и при тормоз, отделни съвети за децата, за родителите, за учителите и за гражданите, които стават свидетели на насилие.">
+<title>СпасиДете.БГ — сайтът се обновява</title>
+<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0a1f38">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; img-src 'self' data: blob: https://i.ytimg.com https://i9.ytimg.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://api.spasidete.bg">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="СпасиДете.БГ">
-<meta property="og:title" content="Съвети за деца, родители, учители и граждани — СпасиДете.БГ">
-<meta property="og:description" content="Правила за безопасност в интернет и при тормоз, отделни съвети за децата, за родителите, за учителите и за гражданите, които стават свидетели на насилие.">
-<meta property="og:locale" content="bg_BG">
-<meta property="og:locale:alternate" content="en_GB">
-<meta property="og:url" content="https://cyb3r-pony.github.io/spasidete.bg/advice.html">
-<meta property="og:image" content="https://cyb3r-pony.github.io/spasidete.bg/assets/img/og-image.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="СпасиДете.БГ, агресията в детския свят">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://cyb3r-pony.github.io/spasidete.bg/advice.html">
+<meta name="description" content="СпасиДете.БГ се обновява. При непосредствена опасност за дете се обадете на 112.">
 <link rel="icon" href="favicon.ico" sizes="16x16 24x24 32x32 48x48 64x64">
-<link rel="icon" href="assets/img/icon-32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="assets/img/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="mask-icon" href="assets/img/mask-icon.svg" color="#1d4e89">
 <link rel="stylesheet" href="assets/css/style.css">
-<noscript>
-  <style>
-    /* Без JavaScript скритите части няма кой да ги отвори, затова стоят
-       отворени, а бутоните, които само скриптът задвижва, се махат.
-       Without JavaScript nothing can open the hidden parts, so they stay open
-       and the buttons that only the script drives are taken away. */
-    .formstep[hidden], .newscard__body[hidden], .tabs__panel[hidden] { display: block !important; }
-    .tabs__panel + .tabs__panel { border-top: 1px solid var(--line); margin-top: 2.2rem; padding-top: 2.2rem; }
-    #stepper, .formnav, .tabs__list, [data-expand],
-    .videofacade__btn, .videofacade__hint { display: none !important; }
-  </style>
-</noscript>
-
-<script>
-  /* Задава езика преди рисуване, за да няма премигване.
-     Sets the language before paint so there is no flash. */
-  (function () {
-    try {
-      var p = new URLSearchParams(location.search).get('lang');
-      var l = (p === 'bg' || p === 'en') ? p : (localStorage.getItem('sd-lang') || 'bg');
-      document.documentElement.setAttribute('data-lang', l);
-      document.documentElement.setAttribute('lang', l);
-    } catch (e) {}
-  })();
-</script>
 </head>
 <body>
-<a class="skip-link" href="#main"><span lang="bg">Към основното съдържание</span><span lang="en">Skip to main content</span></a>
-
-<header class="nav">
-  <div class="wrap nav__inner">
-    <a class="brand" href="index.html" aria-label="СпасиДете.БГ, начало / home">
-      <picture><source type="image/webp" srcset="assets/img/logo-spasidete.webp"><img src="assets/img/logo-spasidete.png" alt="СпасиДете.БГ, превенция, защита, подкрепа" width="382" height="160" decoding="async" class="brand__mark"></picture>
-    </a>
-
-    <nav class="nav__links" id="mainnav" aria-label="Основна навигация / Main navigation">
-      <ul>
-        <li><a href="bullying.html"><span lang="bg">Агресия, тормоз и насилие</span><span lang="en">Aggression, bullying &amp; violence</span></a></li>
-        <li><a href="advice.html" aria-current="page"><span lang="bg">Съвети</span><span lang="en">Advice</span></a></li>
-        <li><a href="campaigns.html"><span lang="bg">Кампании</span><span lang="en">Campaigns</span></a></li>
-        <li><a href="news.html"><span lang="bg">Новини</span><span lang="en">News</span></a></li>
-        <li><a href="contact.html"><span lang="bg">Помощ и контакти</span><span lang="en">Help &amp; contacts</span></a></li>
-        <li><a href="about.html"><span lang="bg">За нас</span><span lang="en">About</span></a></li>
-      </ul>
-    </nav>
-
-    <div class="nav__actions">
-      <div class="langswitch" role="group" aria-label="Език / Language">
-        <button type="button" data-lang="bg" aria-pressed="true">БГ</button>
-        <button type="button" data-lang="en" aria-pressed="false">EN</button>
-      </div>
-      <a class="btn btn--danger btn--sm btn--report" href="report.html"><span lang="bg"><span class="lbl-full">Подай сигнал</span><span class="lbl-short">Сигнал</span></span><span lang="en"><span class="lbl-full">Report</span><span class="lbl-short">Report</span></span></a>
-      <button class="navtoggle" type="button" aria-expanded="false" aria-controls="mainnav" aria-label="Меню / Menu"><span></span></button>
-    </div>
-  </div>
-</header>
-
-<div class="urgent">
-  <div class="wrap urgent__inner">
-    <span class="urgent__dot" aria-hidden="true"></span>
-    <b lang="bg">Ако дете е в опасност в момента, позвънете веднага на тел.&nbsp;</b><b lang="en">If a child is in danger right now, call&nbsp;</b><a href="tel:112">112</a>
-  </div>
-</div>
-
 <main id="main">
-<section class="pagehead">
-  <div class="wrap">
-    <div class="pagehead__grid">
-      <div>
-        <div class="crumbs"><a href="index.html"><span lang="bg">Начало</span><span lang="en">Home</span></a><span aria-hidden="true">/</span><span lang="bg">Съвети</span><span lang="en">Advice</span></div>
-        <h1 lang="bg">Съвети</h1><h1 lang="en">Advice</h1>
-        
-      </div>
-      <figure class="pagehead__shot"><picture><source type="image/webp" srcset="assets/img/photos/stop-bullying-xs.webp 480w, assets/img/photos/stop-bullying-sm.webp 640w, assets/img/photos/stop-bullying.webp 1080w" sizes="(max-width: 900px) 260px, 300px"><img src="assets/img/photos/stop-bullying.jpg" srcset="assets/img/photos/stop-bullying-xs.jpg 480w, assets/img/photos/stop-bullying-sm.jpg 640w, assets/img/photos/stop-bullying.jpg 1080w" sizes="(max-width: 900px) 260px, 300px" alt="Тетрадка на чин с надпис „Stop bullying“" width="1080" height="699" decoding="async" fetchpriority="high"></picture></figure>
-    </div>
-  </div>
-</section>
+<section class="hero">
+  <div class="wrap" style="padding-block:clamp(3rem,2rem+5vw,6rem);max-width:760px">
+    <img src="assets/img/logo-spasidete.png" alt="СпасиДете.БГ" width="382" height="160"
+         style="width:auto;height:64px;display:block;margin-bottom:2rem">
+    <h1 style="max-width:20ch">Сайтът се обновява</h1>
+    <p class="lede">Порталът на МВР за агресията в детския свят е в процес на обновяване.
+      Съдържанието ще бъде достъпно отново в най-скоро време.</p>
 
-<section class="section section--azure" id="roli">
-  <div class="wrap">
-    <div class="tabs" data-tabs>
-      <ul class="tabs__list" role="tablist" aria-label="Съвети по роля / Advice by role">
-        <li role="presentation"><button class="tabs__btn" id="tab-deca" role="tab" type="button" data-hash="deca" aria-controls="panel-deca" aria-selected="true"><span lang="bg">Към децата</span><span lang="en">For children</span></button></li>
-        <li role="presentation"><button class="tabs__btn" id="tab-roditeli" role="tab" type="button" data-hash="roditeli" aria-controls="panel-roditeli" aria-selected="false"><span lang="bg">Към родителите</span><span lang="en">For parents</span></button></li>
-        <li role="presentation"><button class="tabs__btn" id="tab-uchiteli" role="tab" type="button" data-hash="uchiteli" aria-controls="panel-uchiteli" aria-selected="false"><span lang="bg">Към учителите</span><span lang="en">For teachers</span></button></li>
-        <li role="presentation"><button class="tabs__btn" id="tab-grazhdani" role="tab" type="button" data-hash="grazhdani" aria-controls="panel-grazhdani" aria-selected="false"><span lang="bg">Към гражданите</span><span lang="en">For citizens</span></button></li>
-      </ul>
-
-      <div class="tabs__panel" id="panel-deca" role="tabpanel" aria-labelledby="tab-deca" tabindex="0">
-        <div class="section-head"><h2 lang="bg">Съвети към децата</h2><h2 lang="en">Advice for children</h2><p lang="bg" class="lede">Помни: имаш право да бъдеш в безопасност.</p><p lang="en" class="lede">Remember: you have the right to be safe.</p></div>
-        <figure class="figure figure--inline"><picture><source type="image/webp" srcset="assets/img/photos/deca-patrulka-xs.webp 480w, assets/img/photos/deca-patrulka-sm.webp 700w, assets/img/photos/deca-patrulka-md.webp 960w, assets/img/photos/deca-patrulka.webp 1400w" sizes="(max-width: 680px) 90vw, 620px"><img src="assets/img/photos/deca-patrulka.jpg" srcset="assets/img/photos/deca-patrulka-xs.jpg 480w, assets/img/photos/deca-patrulka-sm.jpg 700w, assets/img/photos/deca-patrulka-md.jpg 960w, assets/img/photos/deca-patrulka.jpg 1400w" sizes="(max-width: 680px) 90vw, 620px" alt="Младежи в патрулен автомобил заедно с полицейски служител" width="1400" height="1050" decoding="async" loading="lazy"></picture></figure>
-        <ul lang="bg" class="advice"><li>Не приемай обидите, заплахите и физическата агресия като нещо нормално.</li><li>Ако някой те кара да се страхуваш, сподели на възрастен, на когото имаш доверие.</li><li>Не пази тайна, когато някой те наранява или заплашва.</li><li>Не отговаряй на агресията с агресия, когато можеш да се отдалечиш и да потърсиш помощ.</li><li>При онлайн тормоз не отговаряй на заплахите и запази съобщенията, снимките или други доказателства.</li><li>Ако видиш друго дете да е жертва на тормоз или насилие, не оставай безучастен, потърси помощ от възрастен.</li><li>Не се страхувай да споделиш. Да потърсиш помощ не е слабост.</li></ul><ul lang="en" class="advice"><li>Do not accept insults, threats and physical aggression as something normal.</li><li>If someone makes you afraid, tell an adult you trust.</li><li>Do not keep it secret when someone hurts or threatens you.</li><li>Do not answer aggression with aggression when you can walk away and seek help.</li><li>With online bullying, do not reply to the threats and save the messages, photos or other evidence.</li><li>If you see another child being bullied or hurt, do not stand by, get help from an adult.</li><li>Do not be afraid to speak up. Asking for help is not weakness.</li></ul>
-      </div>
-
-      <div class="tabs__panel" id="panel-roditeli" role="tabpanel" aria-labelledby="tab-roditeli" tabindex="0" hidden>
-        <div class="section-head"><h2 lang="bg">Съвети към родителите</h2><h2 lang="en">Advice for parents</h2><p lang="bg" class="lede">Родителят е сред най-важните хора, които могат да разпознаят промяна в поведението на детето.</p><p lang="en" class="lede">A parent is among the people most likely to notice a change in a child’s behaviour.</p></div>
-        <ul lang="bg" class="advice"><li>Говорете с детето спокойно и без обвинения.</li><li>Изслушвайте го и приемайте сериозно това, което споделя.</li><li>Следете за внезапни промени в поведението, настроението, съня, успеха в училище или желанието му да посещава училище.</li><li>Учете детето да поставя лични граници и да търси помощ.</li><li>Не използвайте физическо наказание и унижение като средство за възпитание.</li><li>Интересувайте се от онлайн средата, в която детето общува.</li><li>При съмнение за насилие не чакайте проблемът да се задълбочи, потърсете подходяща професионална помощ и подайте сигнал, когато е необходимо.</li></ul><ul lang="en" class="advice"><li>Talk with your child calmly and without accusations.</li><li>Listen, and take seriously what they tell you.</li><li>Watch for sudden changes in behaviour, mood, sleep, school results or willingness to go to school.</li><li>Teach your child to set personal boundaries and to ask for help.</li><li>Do not use physical punishment or humiliation as a means of upbringing.</li><li>Take an interest in the online environment in which your child communicates.</li><li>If you suspect violence, do not wait for the problem to deepen, seek appropriate professional help and file a report when necessary.</li></ul>
-      </div>
-
-      <div class="tabs__panel" id="panel-uchiteli" role="tabpanel" aria-labelledby="tab-uchiteli" tabindex="0" hidden>
-        <div class="section-head"><h2 lang="bg">Съвети към учителите</h2><h2 lang="en">Advice for teachers</h2><p lang="bg" class="lede">Учителят често е сред първите възрастни, които могат да забележат, че нещо се случва с детето.</p><p lang="en" class="lede">A teacher is often among the first adults who can notice that something is happening to a child.</p></div>
-        <figure class="figure figure--inline"><picture><source type="image/webp" srcset="assets/img/photos/uchiteli-klas-xs.webp 480w, assets/img/photos/uchiteli-klas-sm.webp 700w, assets/img/photos/uchiteli-klas-md.webp 960w, assets/img/photos/uchiteli-klas.webp 1400w" sizes="(max-width: 680px) 90vw, 620px"><img src="assets/img/photos/uchiteli-klas.jpg" srcset="assets/img/photos/uchiteli-klas-xs.jpg 480w, assets/img/photos/uchiteli-klas-sm.jpg 700w, assets/img/photos/uchiteli-klas-md.jpg 960w, assets/img/photos/uchiteli-klas.jpg 1400w" sizes="(max-width: 680px) 90vw, 620px" alt="Полицейски служители в час на класа" width="1400" height="1078" decoding="async" loading="lazy"></picture><figcaption><span lang="bg">Занятие в училище с участието на полицейски служители.</span><span lang="en">A classroom session with police officers taking part.</span></figcaption></figure>
-        <ul lang="bg" class="advice"><li>Създавайте среда на уважение и нулева толерантност към тормоза и насилието.</li><li>Наблюдавайте промени в поведението, взаимоотношенията и участието на детето в учебния процес.</li><li>Реагирайте своевременно при обиди, заплахи, физическа агресия и системен тормоз.</li><li>Осигурявайте възможност детето да сподели насаме и спокойно.</li><li>Не омаловажавайте думите на детето и не го обвинявайте за случилото се.</li><li>Работете съвместно с родителите и съответните специалисти.</li><li>При съмнение или информация за насилие следвайте установените процедури за защита на детето и сигнализиране на компетентните органи.</li></ul><ul lang="en" class="advice"><li>Build an environment of respect and zero tolerance of bullying and violence.</li><li>Watch for changes in a child’s behaviour, relationships and participation in class.</li><li>React promptly to insults, threats, physical aggression and systematic bullying.</li><li>Make it possible for a child to speak to you privately and calmly.</li><li>Do not belittle what a child says and do not blame them for what happened.</li><li>Work together with the parents and the relevant specialists.</li><li>If you suspect or learn of violence, follow the established procedures for protecting the child and notifying the competent authorities.</li></ul>
-      </div>
-
-      <div class="tabs__panel" id="panel-grazhdani" role="tabpanel" aria-labelledby="tab-grazhdani" tabindex="0" hidden>
-        <div class="section-head"><h2 lang="bg">Виждаш конфликт или насилие над дете на обществено място?</h2><h2 lang="en">Seeing a conflict or violence against a child in public?</h2><p lang="bg" class="lede">Не подминавай. Реагирай безопасно.</p><p lang="en" class="lede">Do not walk past. React safely.</p></div>
-        <div class="callout callout--amber" style="margin-bottom:28px"><p lang="bg">Всеки от нас е виждал група тийнейджъри да обграждат по-малко дете в мола или в парка, или да се блъскат агресивно в автобуса и на спирката. Често си казваме: „Това са детски игри“ или „Някой друг ще се намеси“. Понякога точно тези секунди са критични.</p><p lang="en">Every one of us has seen a group of teenagers surround a smaller child in the mall or the park, or shove each other aggressively on the bus or at the stop. We often tell ourselves: “It’s just children playing” or “Someone else will step in.” Sometimes those very seconds are the critical ones.</p></div>
-        <figure class="figure figure--inline"><picture><source type="image/webp" srcset="assets/img/photos/grazhdani-listovki-xs.webp 480w, assets/img/photos/grazhdani-listovki-sm.webp 700w, assets/img/photos/grazhdani-listovki-md.webp 960w, assets/img/photos/grazhdani-listovki.webp 1400w" sizes="(max-width: 680px) 90vw, 620px"><img src="assets/img/photos/grazhdani-listovki.jpg" srcset="assets/img/photos/grazhdani-listovki-xs.jpg 480w, assets/img/photos/grazhdani-listovki-sm.jpg 700w, assets/img/photos/grazhdani-listovki-md.jpg 960w, assets/img/photos/grazhdani-listovki.jpg 1400w" sizes="(max-width: 680px) 90vw, 620px" alt="Полицейски служител и деца раздават листовки на водач" width="1400" height="1050" decoding="async" loading="lazy"></picture><figcaption><span lang="bg">Деца и полицейски служители в съвместна кампания на улицата.</span><span lang="en">Children and police officers in a joint street campaign.</span></figcaption></figure>
-        <ul lang="bg" class="advice"><li><strong>Не снимай, а помогни.</strong> Вместо да извадиш телефона за Facebook, Instagram или TikTok, използвай го, за да набереш 112. Ако ситуацията не е физически опасна, просто застани близо до тормозеното дете, присъствието на възрастен често е достатъчно агресорите да се оттеглят.</li><li><strong>Разсей ситуацията.</strong> Намеси се с добронамерен тон. Приближи се и попитай силно: „Здравейте, какво става тук? Имате ли нужда от помощ?“ Или се обърни към детето, например: „Здравей, ела с мен до касата за малко.“</li><li><strong>Ангажирай още хора.</strong> В градския транспорт, кажи на шофьора. В мола, на охраната. На улицата, извикай силно към другите минувачи, за да не си сам.</li><li><strong>Не се излагай на опасност.</strong> Ако ситуацията е физически опасна, сигнализирай веднага на тел. 112 и остани на безопасно място, като свидетел.</li><li><strong>Опиши фактите, когато подаваш сигнал.</strong> Място, час, колко са участниците, как изглеждат, в каква посока са тръгнали. Всяка подробност помага. При необходимост ще бъдете потърсен от полицейски служител, за изясняване на случая.</li></ul><ul lang="en" class="advice"><li><strong>Don’t film — help.</strong> Instead of taking out your phone for Facebook, Instagram or TikTok, use it to dial 112. If the situation is not physically dangerous, simply stand close to the child being bullied — an adult’s presence is often enough for the aggressors to back off.</li><li><strong>Defuse the situation.</strong> Step in with a friendly tone. Come closer and ask clearly: “Hello, what is going on here? Do you need help?” Or turn to the child — for example: “Hi, come with me to the checkout for a moment.”</li><li><strong>Bring in other people.</strong> On public transport, tell the driver. In a mall, tell security. On the street, call out to other passers-by so that you are not alone.</li><li><strong>Do not put yourself in danger.</strong> If the situation is physically dangerous, call 112 at once and stay somewhere safe, as a witness.</li><li><strong>Describe the facts when you report.</strong> Place, time, how many people are involved, what they look like, which way they went. Every detail helps. If need be, a police officer will contact you to clarify the case.</li></ul>
-        <div class="callout" style="margin-top:28px"><p lang="bg">За едно уплашено дете ти можеш да си единственият спасителен пояс в този момент. С реакцията си помагаш не само на жертвата, но и на агресорите, така поведението им получава внимание и вероятността да го променят е голяма.</p><p lang="en">For a frightened child you may be the only lifeline at that moment. By reacting you help not only the victim but the aggressors too — their behaviour gets attention, and the chance that they change it is real.</p></div>
+    <div class="callout callout--red" style="margin-top:2rem">
+      <h2 style="margin-bottom:.4em">Ако дете е в опасност в момента</h2>
+      <p>Не изчаквайте. Обадете се веднага на <a href="tel:112">тел. 112</a>.</p>
+      <div class="btn-row" style="margin-top:18px">
+        <a class="btn btn--danger btn--lg" href="tel:112">Звънни на 112</a>
+        <a class="btn btn--ghost btn--lg" href="tel:116111">116&nbsp;111</a>
       </div>
     </div>
+
+    <p style="margin-top:1.6rem">За сигнал за вредно или незаконно съдържание в интернет:
+      <a href="https://www.cybercrime.bg/" rel="noopener">cybercrime.bg</a>.</p>
+
+    <div class="btn-row" style="margin-top:2.2rem"><a class="btn btn--ghost btn--lg" href="https://iwol.spasidete.bg/" rel="noopener">Служебен вход</a></div>
+
+    <p class="note" style="margin-top:2.6rem">
+      <span lang="en">The site is being updated and will be back shortly. If a child is in
+      immediate danger, call 112.</span>
+    </p>
   </div>
 </section>
-
 </main>
-
-<footer class="footer">
-  <div class="wrap">
-    <div class="footer__grid">
-      <div class="footer__brand">
-        <picture><source type="image/webp" srcset="assets/img/logo-mark.webp"><img src="assets/img/logo-mark.png" alt="" width="156" height="192" decoding="async" loading="lazy" class="footer__mark"></picture>
-        <span>
-          <strong>СпасиДете.БГ</strong>
-          <span lang="bg">Детство без агресия</span><span lang="en">A childhood without aggression</span>
-        </span>
-      </div>
-      <p lang="bg">Национален информационен портал на Министерството на вътрешните работи за агресията в детския свят във всичките ѝ форми – от деца, към деца и между деца, в училище, на улицата и онлайн, и за това къде всеки може да потърси помощ.</p><p lang="en">A national information portal of the Ministry of Interior on aggression in the world of children in all its forms — by children, against children and between children, at school, in the street and online — and on where anyone can seek help.</p>
-    </div>
-
-    <div class="footer__eu">
-      <svg class="eu-flag" viewBox="0 0 90 60" role="img" aria-label="Европейски съюз / European Union"><rect width="90" height="60" fill="#039"/><g fill="#FC0"><polygon points="45.00,7.80 46.00,10.62 48.99,10.70 46.62,12.53 47.47,15.40 45.00,13.70 42.53,15.40 43.38,12.53 41.01,10.70 44.00,10.62"/><polygon points="54.00,10.21 55.00,13.04 57.99,13.11 55.62,14.94 56.47,17.81 54.00,16.11 51.53,17.81 52.38,14.94 50.01,13.11 53.00,13.04"/><polygon points="60.59,16.80 61.59,19.62 64.58,19.70 62.21,21.53 63.06,24.40 60.59,22.70 58.12,24.40 58.97,21.53 56.59,19.70 59.59,19.62"/><polygon points="63.00,25.80 64.00,28.62 66.99,28.70 64.62,30.53 65.47,33.40 63.00,31.70 60.53,33.40 61.38,30.53 59.01,28.70 62.00,28.62"/><polygon points="60.59,34.80 61.59,37.62 64.58,37.70 62.21,39.53 63.06,42.40 60.59,40.70 58.12,42.40 58.97,39.53 56.59,37.70 59.59,37.62"/><polygon points="54.00,41.39 55.00,44.21 57.99,44.29 55.62,46.11 56.47,48.99 54.00,47.29 51.53,48.99 52.38,46.11 50.01,44.29 53.00,44.21"/><polygon points="45.00,43.80 46.00,46.62 48.99,46.70 46.62,48.53 47.47,51.40 45.00,49.70 42.53,51.40 43.38,48.53 41.01,46.70 44.00,46.62"/><polygon points="36.00,41.39 37.00,44.21 39.99,44.29 37.62,46.11 38.47,48.99 36.00,47.29 33.53,48.99 34.38,46.11 32.01,44.29 35.00,44.21"/><polygon points="29.41,34.80 30.41,37.62 33.41,37.70 31.03,39.53 31.88,42.40 29.41,40.70 26.94,42.40 27.79,39.53 25.42,37.70 28.41,37.62"/><polygon points="27.00,25.80 28.00,28.62 30.99,28.70 28.62,30.53 29.47,33.40 27.00,31.70 24.53,33.40 25.38,30.53 23.01,28.70 26.00,28.62"/><polygon points="29.41,16.80 30.41,19.62 33.41,19.70 31.03,21.53 31.88,24.40 29.41,22.70 26.94,24.40 27.79,21.53 25.42,19.70 28.41,19.62"/><polygon points="36.00,10.21 37.00,13.04 39.99,13.11 37.62,14.94 38.47,17.81 36.00,16.11 33.53,17.81 34.38,14.94 32.01,13.11 35.00,13.04"/></g></svg>
-      <span>
-        <span lang="bg">Съ-финансиран по програма „Превенция и борба с престъпността“ на Европейския съюз.</span><span lang="en">Co-funded by the Prevention of and Fight against Crime Programme of the European Union.</span>
-      </span>
-    </div>
-
-    <div class="footer__legal">
-      <span>&copy; <span data-year>2026</span> <span lang="bg">Министерство на вътрешните работи</span><span lang="en">Ministry of Interior of the Republic of Bulgaria</span></span>
-      <span class="footer__right"><span lang="bg">Последна актуализация: декември 2026 г.</span><span lang="en">Last updated: December 2026</span><a class="footer__staff" href="https://iwol.spasidete.bg/" rel="noopener"><span lang="bg">Служебен вход</span><span lang="en">Staff login</span></a></span>
-    </div>
-  </div>
-</footer>
-
-<button class="totop" type="button" aria-label="Нагоре / Back to top"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
-<script src="assets/js/main.js" defer></script>
 </body>
 </html>

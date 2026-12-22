@@ -436,7 +436,7 @@ STAFF_URL = "https://iwol.spasidete.bg/"
 # nothing links to and robots are told to skip. That lets you try the form on
 # the real domain while visitors see no content.
 # Switch it with `python3 tools/maintenance.py on|off`.
-MAINTENANCE = False
+MAINTENANCE = True
 PREVIEW_DIR = "preview-7k3m9q2x"
 
 REPORT_ENDPOINT = "https://api.spasidete.bg/report"
