@@ -420,13 +420,39 @@ SITE_BASE = "https://cyb3r-pony.github.io/spasidete.bg/"
 # Празна стойност маха бутона от футъра.
 # The link to the staff system on a subdomain (name and password login).
 # An empty value removes the button from the footer.
-STAFF_URL = "https://vhod.spasidete.bg/"
+STAFF_URL = "https://iwol.spasidete.bg/"
+
+# --------------------------------------------------------------------------
+# Режим „сайтът се обновява“ / the "site is being updated" mode
+# --------------------------------------------------------------------------
+# При MAINTENANCE = True на всеки адрес се показва кратка страница, че сайтът
+# се обновява, а истинският сайт се сглобява в папката PREVIEW_DIR, която не е
+# свързана отникъде и не се индексира. Така можете да изпробвате формуляра на
+# истинския домейн, докато посетителите не виждат съдържание.
+# Включва се и се изключва с `python3 tools/maintenance.py on|off`.
+#
+# With MAINTENANCE = True every address shows a short "the site is being
+# updated" page, while the real site is built into PREVIEW_DIR — a folder
+# nothing links to and robots are told to skip. That lets you try the form on
+# the real domain while visitors see no content.
+# Switch it with `python3 tools/maintenance.py on|off`.
+MAINTENANCE = False
+PREVIEW_DIR = "preview-7k3m9q2x"
 
 REPORT_ENDPOINT = "https://api.spasidete.bg/report"
 TURNSTILE_SITEKEY = ""
 
 TURNSTILE_SCRIPT = ('\n<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" '
                     'async defer></script>')
+
+
+# Адресите, които трябва да се вдигнат с едно ниво в папката за преглед:
+# всичко, което започва с assets/ или е икона в корена, но не и когато вече е
+# част от пълен адрес (https://…/assets/…).
+# The paths that must rise one level inside the preview folder: anything
+# starting with assets/ or an icon in the root, but never inside a full URL.
+_PREVIEW_RX = re.compile(
+    r'(?<![/\w.-])(?=assets/|favicon\.ico|apple-touch-icon\.png)')
 
 
 _TEL_RX = re.compile(
@@ -541,9 +567,26 @@ def page(filename, title_bg, title_en, desc_bg, desc_en, body, preload="", head_
     )
 
     out = _nb_phones(head + body + foot)
-    with open(os.path.join(HERE, filename), "w", encoding="utf-8") as fh:
+    path = os.path.join(HERE, filename)
+    shown = filename
+    if MAINTENANCE:
+        # Страницата отива в папката за преглед. Относителните адреси към
+        # assets/ и иконите се вдигат с едно ниво, за да сочат пак към корена:
+        # така папката не дублира нито един файл.
+        # The page goes into the preview folder. The relative paths to assets/
+        # and the icons are raised one level so they still point at the root,
+        # which keeps the folder from duplicating a single file.
+        out = _PREVIEW_RX.sub("../", out)
+        out = out.replace('<meta name="theme-color"',
+                          '<meta name="robots" content="noindex, nofollow">\n<meta name="theme-color"')
+        folder = os.path.join(HERE, PREVIEW_DIR)
+        if not os.path.isdir(folder):
+            os.makedirs(folder)
+        path = os.path.join(folder, filename)
+        shown = PREVIEW_DIR + "/" + filename
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write(out)
-    print("  ->", filename, "%.1f KB" % (len(out.encode("utf-8")) / 1024.0))
+    print("  ->", shown, "%.1f KB" % (len(out.encode("utf-8")) / 1024.0))
 
 
 def pagehead(bg_title, en_title, bg_sub, en_sub, crumb_bg, crumb_en, photo=None):
@@ -2412,6 +2455,69 @@ def build_404():
          "Страницата не е намерена.", "Page not found.", body)
 
 
+def build_maintenance():
+    """Бланкетната страница за времето, в което сайтът се обновява. Пише се на
+    мястото на всеки публичен адрес, за да не остане отворена врата.
+
+    The blanket page for the time the site is being updated. It is written in
+    place of every public address so no door is left open."""
+    staff = ('<a class="btn btn--ghost btn--lg" href="%s" rel="noopener">Служебен вход</a>'
+             % STAFF_URL) if STAFF_URL else ""
+    html = """<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>СпасиДете.БГ — сайтът се обновява</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a1f38">
+<meta name="description" content="СпасиДете.БГ се обновява. При непосредствена опасност за дете се обадете на 112.">
+<link rel="icon" href="favicon.ico" sizes="16x16 24x24 32x32 48x48 64x64">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main id="main">
+<section class="hero">
+  <div class="wrap" style="padding-block:clamp(3rem,2rem+5vw,6rem);max-width:760px">
+    <img src="assets/img/logo-spasidete.png" alt="СпасиДете.БГ" width="382" height="160"
+         style="width:auto;height:64px;display:block;margin-bottom:2rem">
+    <h1 style="max-width:20ch">Сайтът се обновява</h1>
+    <p class="lede">Порталът на МВР за агресията в детския свят е в процес на обновяване.
+      Съдържанието ще бъде достъпно отново в най-скоро време.</p>
+
+    <div class="callout callout--red" style="margin-top:2rem">
+      <h2 style="margin-bottom:.4em">Ако дете е в опасност в момента</h2>
+      <p>Не изчаквайте. Обадете се веднага на <a href="tel:112">тел. 112</a>.</p>
+      <div class="btn-row" style="margin-top:18px">
+        <a class="btn btn--danger btn--lg" href="tel:112">Звънни на 112</a>
+        <a class="btn btn--ghost btn--lg" href="tel:116111">116&nbsp;111</a>
+      </div>
+    </div>
+
+    <p style="margin-top:1.6rem">За сигнал за вредно или незаконно съдържание в интернет:
+      <a href="https://www.cybercrime.bg/" rel="noopener">cybercrime.bg</a>.</p>
+
+    <div class="btn-row" style="margin-top:2.2rem">{staff}</div>
+
+    <p class="note" style="margin-top:2.6rem">
+      <span lang="en">The site is being updated and will be back shortly. If a child is in
+      immediate danger, call 112.</span>
+    </p>
+  </div>
+</section>
+</main>
+</body>
+</html>
+""".format(staff=staff)
+
+    targets = ["index.html", "report.html", "directory.html", "404.html"] + [f for f, _, _ in NAV]
+    for name in targets:
+        with open(os.path.join(HERE, name), "w", encoding="utf-8") as fh:
+            fh.write(html)
+    print("  -> страницата за обновяване на %d адреса" % len(targets))
+
+
 def build_extras():
     base = SITE_BASE
     urls = ["index.html"] + [f for f, _, _ in NAV] + ["report.html", "directory.html"]
@@ -2425,7 +2531,10 @@ def build_extras():
                  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                  + items + "</urlset>\n")
     with open(os.path.join(HERE, "robots.txt"), "w", encoding="utf-8") as fh:
-        fh.write("User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % base)
+        if MAINTENANCE:
+            fh.write("User-agent: *\nDisallow: /\n")
+        else:
+            fh.write("User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % base)
     # GitHub Pages: не обработвай с Jekyll / do not process with Jekyll
     open(os.path.join(HERE, ".nojekyll"), "w").close()
     print("  -> sitemap.xml, robots.txt, .nojekyll")
@@ -2444,6 +2553,8 @@ def main():
     build_directory()
     build_campaigns()
     build_404()
+    if MAINTENANCE:
+        build_maintenance()
     build_extras()
     write_worker_recipients()
     if REPORT_ENDPOINT and not TURNSTILE_SITEKEY:
@@ -2451,6 +2562,14 @@ def main():
         print("  ВНИМАНИЕ: сигналите се пращат към %s," % REPORT_ENDPOINT)
         print("  но TURNSTILE_SITEKEY е празен, тоест формулярът няма проверка за робот.")
         print("  Сложете ключа от Cloudflare → Turnstile в build.py и пуснете build-а пак.")
+        print("")
+    if MAINTENANCE:
+        print("")
+        print("  РЕЖИМ „САЙТЪТ СЕ ОБНОВЯВА“ Е ВКЛЮЧЕН.")
+        print("  Посетителите виждат само бланкетната страница.")
+        print("  Истинският сайт е на адрес /%s/ (формулярът: /%s/report.html)."
+              % (PREVIEW_DIR, PREVIEW_DIR))
+        print("  Изключване: python3 tools/maintenance.py off")
         print("")
     print("Done.")
 
