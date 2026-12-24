@@ -399,7 +399,7 @@ FOOT = """</main>
 # The address the site is served from today. Absolute URLs are needed in three
 # places: og:image, og:url and the canonical link. When spasidete.bg starts
 # pointing at GitHub Pages, only this line changes.
-SITE_BASE = "https://cyb3r-pony.github.io/spasidete.bg/"
+SITE_BASE = "https://spasidete.bg/"
 
 # --------------------------------------------------------------------------
 # Изпращане на сигнала / sending the report
